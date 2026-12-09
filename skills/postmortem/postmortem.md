@@ -179,4 +179,4 @@ instead, which is how every postmortem written by this skill was silently lost.
 - Do not propose specific documentation updates — that is the technical writer's concern
 - Every claim must reference specific data (issue IDs, metric values, commit counts)
 - Recommendations must be actionable — "do better" is not a recommendation
-- Keep the document under 1000 words. Concise retrospectives get read; long ones do not.
+- Write it to be read in one sitting by someone who did not run the milestone: the four questions, the audit and the data behind them, and nothing a reader would skip.

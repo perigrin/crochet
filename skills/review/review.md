@@ -75,10 +75,8 @@ requires knowing which delivery, but the name is usually derivable rather than
 missing, and an empty result is the finished-pull-request path below rather than
 a reason to halt.
 
-This skill used to stop outright here, having observed that `commands/review.md`
-passed no argument. The stub now passes `$ARGUMENTS`, as `commands/execute.md`
-always did — diagnosing a defect in a sibling file and then halting on it left
-the only entry point to a mandatory gate unable to run unattended.
+A defect found in a sibling file is reported, not halted on: halting would
+leave the only entry point to a mandatory gate unable to run unattended.
 
 **If preflight reported that there is no chain**, believe it — and then keep
 going, because that is the entry path this gate exists for rather than a reason
@@ -86,10 +84,9 @@ to refuse.
 
 `docs/decisions/0003-acceptance-by-refinement.md` settles it: code arrives fully
 formed, "entry is at review", and "a chain is not backfilled". So the absence of
-a chain is the normal state on this path, not a fault. This skill previously
-stopped here, and stopping made the one mandatory gate that the finished pull
-request enters at the one gate it could never run — the same shape as halting on
-a sibling's missing argument, one paragraph up.
+a chain is the normal state on this path, not a fault. Stopping here would make
+the one mandatory gate that a finished pull request enters at a gate it could
+never run.
 
 The subject is derivable without a chain: `$BASE...HEAD` is the branch diff and
 needs no milestone. What a chain would have supplied is the minute's
@@ -232,10 +229,7 @@ that cannot pass.
 
 A single pass reports what one look caught; a fixed point reports that no
 further blocking finding is visible. **`crochet:discernment` owns the bound** — do not restate it
-here. This skill said three, copying `crochet:execute`'s number, while
-discernment argues at length that three is the wrong bound and would have
-declared both of the sessions that produced it non-convergent. Restating a
-callee's parameter is how it drifts.
+here, because restating a callee's parameter is how it drifts.
 
 ## Step 4: Verify the milestone's acceptance criteria
 
