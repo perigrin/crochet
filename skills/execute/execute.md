@@ -491,38 +491,17 @@ Sanbao operates at milestone scope. Extract the target issue's metrics from
 the per-issue `difficulties[]` array and the `complexity` domain in the JSON
 output.
 
-**Run the gate analysis agent**, dispatched on `opus`, with this prompt:
-
-```
-You are the gate analyst for crochet:execute. Given the sanbao metrics
-for issue <id> ("<title>"):
-
-Difficulty score: <score>
-Hotspot files: <count> (<file list>)
-Change coupling pairs: <count> (<pair list>)
-MPG (commits/issue): <mpg>
-
-Determine review tier:
-
-TIER_1 (paad:alignment only) when ALL of:
-  - Difficulty score < 0.4
-  - Hotspot files <= 2
-  - No unexpected change coupling
-  - MPG <= 3
-
-TIER_2 (full PAAD suite) when ANY of:
-  - Difficulty score >= 0.4
-  - Hotspot files > 2
-  - Unexpected change coupling detected
-  - MPG > 3
-
-Output exactly one line: TIER_1 or TIER_2
-Followed by: one sentence rationale
-```
+**Choose the review tier yourself from those numbers.** It is TIER_1
+(`paad:alignment` only) when the difficulty score is below 0.4, there are at
+most 2 hotspot files, MPG is at most 3, and no change coupling is unexpected
+for this issue's scope. Otherwise it is TIER_2 (the full PAAD suite). The
+thresholds are arithmetic. Only whether a coupling pair is unexpected needs a
+judgment, and you hold the issue's context to make it. Record the tier and the
+numbers behind it in the gate log.
 
 ### Step 4: Issue Gate (PAAD Review)
 
-Run PAAD based on the tier determined by the gate analyst.
+Run PAAD based on the tier chosen in Step 3.5.
 
 **Run the checks on a runner first.** Dispatch a fresh subagent on `haiku` to
 run the issue's acceptance-criteria commands and the project's test command. It
@@ -684,8 +663,8 @@ Postmortem: see output above
 - The orchestrator assigns each issue before dispatch; the worker's bare
   `git zhi next` hands it over, with identity set as `ZHI_ACTOR` on each command
 - Reopen requires two state transitions: `--state reopen` then `--state start`
-- Sanbao gate analyst determines review depth — measured complexity, not heuristics
-- Sanbao runs at milestone scope; gate analyst extracts single-issue metrics
+- Sanbao's measured complexity, not heuristics, decides review depth
+- Sanbao runs at milestone scope; Step 3.5 reads the single issue's metrics from it
 - PAAD is the outer gate — it determines whether an issue is truly done
 - code-simplifier is the inner gate — it keeps each commit clean
 - Max 3 PAAD-reopen cycles per issue — prevents infinite cycling
@@ -708,4 +687,4 @@ Postmortem: see output above
 - **sanbao** provides per-issue complexity metrics for gate analysis
 - **paad:alignment** always runs at issue gate (tier 1)
 - **paad:agentic-architecture, paad:agentic-review** escalation at issue gate (tier 2)
-- **superpowers:simplify** (code-simplifier) forms the inner gate
+- **`/simplify`** (Claude Code's built-in code simplifier) forms the inner gate
