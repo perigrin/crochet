@@ -175,9 +175,8 @@ until a live worker returns, and ends the run when none is live, so a
 **Every subagent crochet dispatches names its model, and the role decides
 which.** Dispatches made inside another plugin's skill, such as paad's
 sub-lenses, are that plugin's to choose. Judgment runs on `opus`: a gate
-reviewer, a review lens, the gate analyst, a discernment participant, a
-refinement role. A gate that wrongly passes a change costs more than the tokens
-a stronger model spends. Assessment runs its participants on `fable`, the most
+reviewer, a review lens, a discernment participant, a refinement role. A gate
+that wrongly passes a change costs more than the tokens a stronger model spends. Assessment runs its participants on `fable`, the most
 capable model, because it decides whether a decision is accepted at all, and
 every later gate judges against what it accepted. Mechanical work runs on
 `haiku`: a runner executes the acceptance criteria and the test command, writes
