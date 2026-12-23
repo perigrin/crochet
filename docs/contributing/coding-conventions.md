@@ -72,7 +72,7 @@ line, in a paren-wrapped backtick span, so that `git-zhi-verify` can run it.
 Refinement carries them onto the milestone it creates, which is why `git zhi
 verify` reads a milestone body at all.
 
-**Three constraints on what such a criterion may be**, each learned by shipping a
+**Four constraints on what such a criterion may be**, each learned by shipping a
 criterion that broke it. None is a rule about whether criteria belong in a
 decision — 0001 settles that and says they do. A rule here that contradicted it
 would be prose one import away overriding an accepted decision, which is rung 4
@@ -119,6 +119,20 @@ so a later decision moving it can see what it is breaking.
 rather than an amendment — the same disposition the first constraint records
 for `0002-worker-identity.md`. A criterion that should never have been written
 that way is a defect in the decision rather than a position it took.
+
+**And no criterion should re-run an expensive suite to read one line of its
+output.** `git zhi verify` runs each criterion on its own, with `sh -c`, in an
+order that changes with what was edited recently, so criteria share nothing.
+The `issue-26-selection` milestone carried about thirty criteria shaped like
+`sh t/execute-selection-walkthrough.sh 2>&1 | grep -q '^ok - <property>'`. Each
+re-ran a ninety-second walkthrough, and verify spent about forty-five minutes
+learning what one run already said.
+
+A suite that exits non-zero on any failure and declares a plan — the number of
+properties it judges, failing whenever it judges fewer — is one criterion:
+`sh t/<suite>.sh`. A criterion about one property reads the test's source
+instead, as `grep -q '<property>' t/<suite>.sh`: that is instant and shows the
+property is tested, and the suite's own run shows it passes.
 
 ## Citing code from a decision
 

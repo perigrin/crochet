@@ -40,6 +40,10 @@ Each negative scenario must:
 - Have a clear description of what goes wrong
 - Include a REAL runnable verification command inside a paren-wrapped backtick span — `` (`cmd`) `` (e.g., `` (`go test -run TestParser_MalformedInput -v`) ``)
 - Be independently testable — the executing agent can write the test without additional context
+- Not re-run a suite another criterion already runs. When the scenario is a case
+  inside a suite, its criterion greps the test's source for the case
+  (`` (`grep -q 'rejects malformed input' t/suite.sh`) ``); the suite's own
+  criterion runs it once
 
 **git-zhi-verify contract (critical for negative scenarios).** `git-zhi-verify`
 runs the LAST paren-wrapped backtick span on each AC checkbox line — including

@@ -86,6 +86,12 @@ runs it. So the paren-wrapped span MUST be an actually-runnable shell command:
   unwrapped backticks, treating them as prose.
 - One command per checkbox line — git-zhi-verify runs only the LAST paren-wrapped
   span and drops the rest.
+- Run an expensive suite in exactly one criterion. git-zhi-verify runs every
+  criterion separately, so ten criteria that each pipe `sh t/suite.sh` into a
+  different `grep` run the suite ten times. Give the suite a plan (it states how
+  many properties it judges and fails when it judges fewer) and one criterion,
+  `` (`sh t/suite.sh`) ``. A criterion about one property greps the test's
+  source instead: `` (`grep -q 'lost start stands down' t/suite.sh`) ``.
 
 ### 3. Create Issues
 

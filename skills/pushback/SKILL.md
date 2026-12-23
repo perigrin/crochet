@@ -18,7 +18,7 @@ This skill is invoked by `crochet:chain-review` only. It is not intended for dir
 
 ## Plan Quality Lens
 
-Apply all eight checks to the issue chain. Every claim must cite specific issue IDs, milestone names, or dependency references from the chain.
+Apply all nine checks to the issue chain. Every claim must cite specific issue IDs, milestone names, or dependency references from the chain.
 
 ### 1. Issue Sizing
 
@@ -107,6 +107,12 @@ Flag any criterion where the cheapest path is:
 - typing the string the grep looks for, into a file that does otherwise nothing;
 - creating an empty file, or one containing only `exit 0`;
 - hand-writing an artifact that some other issue is supposed to produce.
+
+### 9. One run per suite
+
+`git zhi verify` runs each criterion on its own, so two criteria that start the same suite run it twice. Group the extracted commands from `git-zhi verify <milestone> --dry-run` by the command before their first `|`, `&&` or `;`, and flag every suite started by more than one criterion, naming each criterion and the suite's run time if known.
+
+The fix to suggest: one criterion runs the suite, the suite declares a plan and fails when it judges fewer properties, and each property criterion greps the test's source. A suite with no plan cannot drop its property criteria safely, because a deleted case then prints nothing and the suite still exits 0; say so when you flag it.
 
 ## Presentation
 

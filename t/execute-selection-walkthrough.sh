@@ -109,8 +109,13 @@ else
 fi
 
 PRE_OK=0 EXPECTED=0   # control's two conditions: setup precondition, a symptom observed
-pass() { echo "ok - $*"; }
-fail() { echo "not ok - $*"; echo x >> "$TMP/fails"; }
+# The plan: every run, in either mode, judges exactly PLAN properties. A case
+# deleted or skipped judges fewer, and the run fails for it, so one criterion
+# running this script proves every property without grepping for each line.
+PLAN=20
+echo "1..$PLAN"
+pass() { echo "ok - $*"; echo x >> "$TMP/verdicts"; }
+fail() { echo "not ok - $*"; echo x >> "$TMP/fails"; echo x >> "$TMP/verdicts"; }
 
 # A read concurrent with a worker's write can fail on 0.7.2 with "ref file is
 # empty". The orchestrator's own reads are retried; a worker's next and start
@@ -736,6 +741,12 @@ if [ "$h_asg" = human:alice ] && [ "$h_tr" = 0 ] &&
     pass "human-assigned issue left alone: $PH still human:alice, no transitions, never pooled, dispatched or reported"
 else
     fail "human-assigned issue left alone: $PH assigned '$h_asg', $h_tr transitions, or it was pooled/dispatched/reported"
+fi
+
+judged=$(wc -l < "$TMP/verdicts" 2>/dev/null || echo 0)
+if [ "$judged" -ne "$PLAN" ]; then
+    echo "not ok - plan: $judged of $PLAN properties judged"
+    exit 1
 fi
 
 if [ "$PROTO" = 0 ]; then
