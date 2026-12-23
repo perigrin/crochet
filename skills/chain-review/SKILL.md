@@ -34,7 +34,7 @@ Run `crochet:preflight` as the first step. This checks git-zhi availability and 
 
 chain-review runs two internal skills:
 
-- **crochet:alignment** — coverage lens. Verifies that refinement output covers the PRD completely without scope creep.
+- **crochet:alignment** — coverage lens. Verifies that refinement output covers the PRD completely without scope creep. When `paad:alignment` is available, pass `paad` as its third argument: requirements coverage and scope then come from Step 2.6, and the lens runs only the checks a document cannot show.
 - **crochet:pushback** — plan quality lens. Reviews the issue chain for sizing problems, missing QA tasks, dependency cycles, critical chain issues, untestable acceptance criteria, and ACs whose commands git-zhi-verify cannot execute.
 
 **If `dispatching-parallel-agents` is available** (check preflight capabilities):
@@ -76,6 +76,37 @@ Cross-check the listed commands against the chain:
 Fold these into the pushback findings (check 6). This is a mechanical
 confirmation of what the pushback lens flags by reading — run both; the dry-run
 catches what a prose read might miss.
+
+## Step 2.6: The chain as a document, for `paad:alignment`
+
+**If `paad:alignment` is available** (check preflight capabilities), render the
+chain and run it here, in this session. It waits on the user between findings,
+so a dispatched agent would stop at its first question.
+
+```bash
+doc=$(mktemp -t chain-XXXXXX.md)
+git zhi milestone show <milestone> --format markdown > "$doc"
+```
+
+Then invoke `paad:alignment <spec-file> "$doc"`. The spec is the intent
+document and the rendered chain the action document. Each issue is one section
+under a `<!-- zhi:issue <id> -->` marker.
+
+**The rendered chain is a copy.** Editing it changes nothing in the chain, so:
+
+- When `paad:alignment` asks whether to update the documents or write a report,
+  answer **write a report**. Make each change the user agrees to through the
+  `git zhi` CLI, the way any other finding here is acted on.
+- When it offers to rewrite tasks in red/green/refactor form, answer **write to
+  a new file**. That file is advisory and is never applied to the chain.
+  Refinement's acceptance criteria are what `git zhi verify` runs, and a
+  rewritten body could break their format.
+
+Its report, under `paad/alignment-reviews/`, is the coverage lens's
+requirements-coverage and scope findings. Carry them into Step 3 alongside
+crochet:alignment's.
+
+**Otherwise:** skip this step. crochet:alignment runs all of its checks inline.
 
 ## Step 3: Present Findings
 

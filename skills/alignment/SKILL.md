@@ -22,6 +22,7 @@ Verifies that refinement output is aligned with the PRD it was derived from. Che
 This skill is invoked internally by `crochet:chain-review` after refinement produces output:
 
 - `crochet:alignment refinement <spec-file>` — refinement output vs PRD
+- `crochet:alignment refinement <spec-file> paad` — the same, when chain-review runs `paad:alignment` over the spec and the rendered chain (its Step 2.6). Checks 1 and 2 are then that skill's, and this lens runs checks 3 and 4 only. Doing both would run the same comparison twice.
 
 ## Context: Coverage Lens — Refinement vs PRD
 
@@ -33,6 +34,8 @@ Verifies that `crochet:refinement` output covers the PRD completely without scop
 2. **Action:** The chain state produced by refinement — `git zhi issue list --format json` filtered to the milestone
 
 ### Checks
+
+Checks 1 and 2 compare two documents, which `paad:alignment` already does. Run them here only when called without `paad`. Checks 3 and 4 need the codebase and the issues' structure, which a document comparison cannot see, so they always run.
 
 1. **Requirements coverage:** For every requirement in the PRD, at least one issue addresses it. Flag uncovered requirements.
 2. **Scope compliance:** For every issue in the chain, it traces back to a stated requirement. Flag phantom features (scope creep).

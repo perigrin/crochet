@@ -164,9 +164,10 @@ For each accepted issue, create it via:
 git zhi issue add "<title>" --body "<body>" --milestone "<ms>"
 ```
 
-Capture the newly created zhi UUID from the command output (the 8-char
-prefix in "Created XXXXXXXX: <title>"). Record the full UUID in the
-mapping keyed by GitHub issue number.
+Capture the newly created zhi UUID by adding `--format json` to the
+command and reading the `id` of the array's one element, not from the text line "Created XXXXXXXX:
+<title>", whose eight characters are a short id. Record the full UUID in
+the mapping keyed by GitHub issue number.
 
 After creation, set additional fields that `issue add` doesn't support
 as flags:

@@ -169,7 +169,7 @@ git zhi list --critical --format json
 git zhi issue edit <id> --assign agent:<run-id>-<n>
 ```
 
-On 0.7.2 `--assign` overwrites whatever assignment the issue holds, a human's
+On 0.8.0 `--assign` overwrites whatever assignment the issue holds, a human's
 included. The pool read and the assign are two commands, so an assignment made
 between them is overwritten; reading the pool immediately before assigning
 narrows that window, and nothing here closes it.
@@ -210,7 +210,7 @@ This has a recorded cost. `list --critical` reports the one repo-wide chain
 and ignores `--milestone`, so when another milestone holds the chain none of
 its issues is in the pool, and a milestone-scoped critical order is lost. Bare
 `next` never offered one either. The cost goes away if git-zhi ships a
-milestone-scoped `next` (perigrin/git-zhi#35). The JSON shapes above were
+milestone-scoped `next`, noted in perigrin/git-zhi#35 and not shipped when it closed in 0.8.0. The JSON shapes above were
 observed on 0.7.2.
 
 **Who mints `<n>`.** On the parallel path the orchestrator mints a fresh `<n>`
@@ -282,7 +282,7 @@ ZHI_ACTOR=agent:<run-id>-<n> git zhi next --format json
 Bare, with **no actor flag**: the token is set on the command, as on every
 `git zhi` command the worker runs. The identity is already in the environment, and
 passing it on the read side while the write side reads the environment is the
-split-identity failure this exists to prevent. On 0.7.2, `next` returns the
+split-identity failure this exists to prevent. On 0.8.0, `next` returns the
 asking worker's own assignment ahead of any other ready issue; with nothing
 assigned to the worker, it returns some other ready issue, even one assigned to
 someone else. That is why `next` confirms the pick rather than making it.
@@ -292,13 +292,13 @@ to my token" is not the test: a reused token's earlier reopened issue passes it
 too, and `next` returns that one first. Any output other than that exact id means the
 worker starts nothing, stands down and returns to the orchestrator: another
 issue, `no actionable issues for actor <id>`, the plainer
-`no actionable issues`, or `no issues found`, which is what 0.7.2 prints when
+`no actionable issues`, or `no issues found`, which is what 0.8.0 prints when
 the chain is empty.
 
 Read the id from the JSON `id` field, never from the text output. Text prints
-an 8-character short id, and short ids collide for issues created together
-(perigrin/git-zhi#37); on 0.7.2 two issues created a second apart printed the
-same one.
+an 8-character short id. Below 0.8.0 short ids collided for issues created
+together (perigrin/git-zhi#37); 0.8.0 prints the uuid's random tail, which
+differs, but it is still a label rather than the id.
 
 Start the issue by its literal id:
 
@@ -306,9 +306,9 @@ Start the issue by its literal id:
 ZHI_ACTOR=agent:<run-id>-<n> git zhi issue edit <id> --state start
 ```
 
-Never by an empty or unset variable. An empty ref is not an error on 0.7.2: it
-resolves to HEAD, the repository's current issue, so a start with an empty id
-acts on whatever issue that is.
+Never by an empty or unset variable. On 0.8.0 an explicitly empty ref is
+refused with `empty issue ref`, but an unset variable that drops the argument
+altogether leaves no ref, and no ref means HEAD, the repository's current issue.
 
 **The ownership check, after every `--state start`.** Step 4's restart after a
 reopen included. The start records a transition under `ZHI_ACTOR`, and the
@@ -357,14 +357,16 @@ dispatched for: `next` returned something else, the start was refused, or the
 check found another state or another actor. It runs no further transition on
 the issue and returns to the orchestrator, saying which of those happened and
 quoting git-zhi's refusal text when there was one. That text offers `--force`;
-never use it. On 0.7.2 it overrides `wip_limit`, and the refusal is the
+never use it. On 0.8.0 it overrides `wip_limit`, and the refusal is the
 protocol working, not an obstacle to it. What the orchestrator does
 next is in "After every return" below.
 
-The check narrows git-zhi's concurrent-start window and does not close it
-(perigrin/git-zhi#35). Two starts close enough together can both be recorded;
-the check makes the loser see the winner's transition and back off, rather than
-working an issue someone else holds. Within one run the pick already keeps two
+From 0.8.0 git-zhi refuses the second of two concurrent starts on one issue,
+with `changed by another process since it was read` or `cannot start: issue is
+in-progress` (perigrin/git-zhi#35); below it both could be recorded. The check
+stays, because a start git-zhi accepts can still belong to someone else's claim:
+it makes a worker that sees another actor's transition back off rather than work
+an issue someone else holds. Within one run the pick already keeps two
 workers off one issue, so what reaches the check is a start refused for
 `wip_limit`, or an actor outside the run taking the issue.
 
@@ -393,7 +395,7 @@ exhausted, leave the assignment as it is and name the issue in the end-of-run
 report, because unassigning blind could clear someone else's. Otherwise run
 `git zhi issue edit <id> --unassign` only if its `assigned` field still carries
 that worker's token. An assignment anyone has set since, a human's included, is
-never touched. The guard is the orchestrator's own read, because on 0.7.2
+never touched. The guard is the orchestrator's own read, because on 0.8.0
 `--unassign` clears any assignment, whoever set it, and exits 0 even when there
 is none. The read and the unassign are two commands, so this narrows the window
 in which someone else's assignment could be cleared rather than closing it.
@@ -404,7 +406,7 @@ leaves its issue not in progress — pending or reopened — dispatch nobody fur
 until a live worker returns. A start refused for `wip_limit` is one way that
 happens, and a `next` that returned the wrong issue is another. This takes
 precedence over re-dispatch for that return. Without it a slot held from
-outside the run turns give-back and re-dispatch into a loop: on 0.7.2, with
+outside the run turns give-back and re-dispatch into a loop: on 0.8.0, with
 `wip_limit` 1 and an outside actor holding the slot, every start is refused
 with `WIP limit reached: 1 issue(s) already in progress (limit 1)` and the
 issue stays `pending`, back in `issue list --ready` once unassigned. A slot

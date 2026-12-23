@@ -76,10 +76,14 @@ order, cheapest first:
    broken binary or a broken setup exits non-zero rather than passing as that
    absence.
 
-   On 0.7.2 a `git zhi` read running while another worker writes can fail with
-   `ref file is empty`, or with `no issue found matching` for an issue that
-   exists (a sibling of perigrin/git-zhi#35). In the walkthrough it
-   shows as a `# stand-downs:` line quoting that text. The protocol absorbs it:
+   On 0.7.2 a `git zhi` read running while another worker writes could fail
+   with `ref file is empty`, or with `no issue found matching` for an issue
+   that exists (a sibling of perigrin/git-zhi#35). 0.8.0 retries a single
+   lookup that lands mid-rewrite for up to about a second, so the second is rare
+   rather than gone. A listing that meets
+   an emptied ref file can still fail with the first; that is read from go-git
+   v5.16.0's source, and no 0.8.0 walkthrough has shown it yet. Where it happens
+   it shows as a `# stand-downs:` line quoting that text. The protocol absorbs it:
    the worker stands down, the orchestrator gives the assignment back and
    re-dispatches, and the issue is worked by a later worker — so progress is
    judged per issue, and such a run still passes.
