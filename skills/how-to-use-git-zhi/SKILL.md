@@ -1,14 +1,15 @@
 ---
 name: how-to-use-git-zhi
 description: Agent-facing git-zhi command reference — consult before running any `git zhi` command, especially writes that take stdin. Maps intents to commands, input modes, and output.
+user-invocable: false
 ---
 <!-- ABOUTME: Internal agent-facing reference mapping intents to git zhi commands, input modes, and output. -->
-<!-- ABOUTME: Consulted before running git zhi commands; not user-invocable and has no commands/ stub. -->
+<!-- ABOUTME: Consulted before running git zhi commands; not user-invocable (user-invocable: false). -->
 
 # crochet:how-to-use-git-zhi
 
 **Internal skill.** An agent-facing command reference for day-to-day git-zhi
-operation. Consulted by name; no `commands/` stub, no user-facing slash command.
+operation. Consulted by name; `user-invocable: false`, so no user-facing slash command.
 It does not cover adoption (`crochet:onboard`) or binary setup (`crochet:install`)
 — it assumes git-zhi is installed and a chain exists.
 

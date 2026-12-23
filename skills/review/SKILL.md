@@ -275,7 +275,7 @@ underivable, or derivable but unticked — that disagreement is itself a finding
 
 ## Key Constraints
 
-- **No command stub is optional here.** Review is user-invocable; it has one.
+- **User-invocable.** Text after `/crochet:review` reaches this skill as its arguments.
 - **Delegate, never reimplement.** The lenses hold the checking logic; this skill
   orchestrates them.
 - **Both lenses are put every time.** One producing findings does not skip the

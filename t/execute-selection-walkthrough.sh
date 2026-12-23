@@ -9,7 +9,7 @@ set -u
 # Every verdict below is computed from the scratch chain and from the records
 # the simulated workers write, and names the scratch issues it judged. A line
 # that says `ok` without one of those behind it would be a verdict, not a check.
-# The protocol modelled is skills/execute/execute.md Step 2: the pick, the
+# The protocol modelled is skills/execute/SKILL.md Step 2: the pick, the
 # hand-over, the ownership check, and what the orchestrator does on a return.
 #
 # The refusal cases follow the selection cases, each judged by its own verdict.

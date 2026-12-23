@@ -1,6 +1,7 @@
 ---
 name: discernment
 description: Internal convergence mechanism — dispatches independent participants over a subject, collects findings and recommendations, iterates to a fixed point, and drafts the minute
+user-invocable: false
 ---
 
 <!-- ABOUTME: Internal skill invoked by crochet:assess, crochet:chain-review and crochet:review. -->
@@ -15,7 +16,7 @@ it themselves.
 # crochet:discernment
 
 **Internal skill.** Called by `crochet:assess`, `crochet:chain-review` and
-`crochet:review`. It has no command stub and is not invoked directly by users.
+`crochet:review`. It sets `user-invocable: false` and is not invoked directly by users.
 
 Each section below says whose job it is. Most of this file is caller-facing;
 the participant-facing parts are "What a round produces" and the release rule in
