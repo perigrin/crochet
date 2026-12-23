@@ -1,6 +1,6 @@
 # Contributing
 
-Crochet is a Claude Code plugin: skills and command stubs, written in markdown.
+Crochet is a Claude Code plugin: skills, written in markdown.
 There is no build and no compiled output, so the files in the tree are the files
 that ship.
 

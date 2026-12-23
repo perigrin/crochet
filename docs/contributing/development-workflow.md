@@ -50,7 +50,7 @@ order, cheapest first:
 
    The second drives git-zhi in a throwaway scratch repository, playing an
    orchestrator and workers that follow the selection protocol in
-   `skills/execute/execute.md` — the orchestrator assigns each pick, the worker
+   `skills/execute/SKILL.md` — the orchestrator assigns each pick, the worker
    confirms it with `next`, starts it and checks ownership. It prints one
    `ok`/`not ok` line per property, naming the scratch issues it judged, and
    exits non-zero on any `not ok`. It refuses to run below the
@@ -162,15 +162,15 @@ protected: never push to it directly, and never merge or force-push it.
 
 ## Adding a skill
 
-1. Create `skills/<name>/<name>.md` with `name` and `description` frontmatter.
-2. Create `commands/<name>.md` delegating to it — unless the skill is internal,
-   in which case say so in the skill's own text and add no stub.
-3. Add a row to the README's skills table, or to its internal-skills line.
-4. Update the description in `.claude-plugin/plugin.json` if the skill changes
+1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter.
+   If the skill is internal, add `user-invocable: false` and say so in its text.
+2. Add a row to the README's skills table, or to its internal-skills line.
+3. Update the description in `.claude-plugin/plugin.json` if the skill changes
    what the plugin is for.
 
-The README and `commands/` are checked against each other, in both directions,
-so a skill added to one and not the other is caught rather than noticed.
+`xt/run.sh` checks that every directory under `skills/` has a `SKILL.md`, and
+checks the README against the skills in both directions, so a skill added to
+one and not the other is caught rather than noticed.
 
 ## Releasing
 

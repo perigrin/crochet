@@ -2,11 +2,10 @@
 stability: 2
 covers:
   - skills
-  - commands
 ---
 
-<!-- ABOUTME: Conventions for writing crochet's skill and command files. -->
-<!-- ABOUTME: Covers skills/ and commands/ — the markdown that is the product. -->
+<!-- ABOUTME: Conventions for writing crochet's skill files. -->
+<!-- ABOUTME: Covers skills/ — the markdown that is the product. -->
 
 # Coding Conventions
 
@@ -16,13 +15,16 @@ product rather than its description.
 
 ## Skill files
 
-Every skill lives at `skills/<name>/<name>.md` and opens with YAML frontmatter
-carrying `name` and `description`. Supporting files — agent prompts, templates,
-procedures — sit beside it in the same directory.
+Every skill lives at `skills/<name>/SKILL.md` and opens with YAML frontmatter
+carrying `name` and `description`. That filename is what Claude Code loads; a
+skill under any other name installs, lists nothing and runs nothing. Supporting
+files — agent prompts, templates, procedures — sit beside it in the same
+directory, and `SKILL.md` names each one it uses.
 
-A skill that users invoke has a matching stub at `commands/<name>.md`. A skill
-without a stub is internal and says so in its own text, because the absence of
-a file is not a claim anyone can read.
+A skill users invoke takes its arguments directly: Claude Code appends them, or
+fills `$ARGUMENTS` where the skill has one. An internal skill sets
+`user-invocable: false` and says so in its own text, so the frontmatter and the
+prose both carry the claim.
 
 ## ABOUTME comments
 

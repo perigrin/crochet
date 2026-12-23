@@ -1,8 +1,8 @@
 ---
 stability: 1
 covers:
-  - skills/discernment/discernment.md
-  - skills/assess/assess.md
+  - skills/discernment/SKILL.md
+  - skills/assess/SKILL.md
 ---
 
 # Interim postmortem: the 0004 assessment, six rounds in

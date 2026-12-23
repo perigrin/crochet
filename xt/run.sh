@@ -326,28 +326,35 @@ if [ -d "$DEC" ]; then
     done
 fi
 
-# ------------------------------------------------- README against commands/
-# development-workflow.md claimed this check existed and it did not, in a
-# document imported into every agent's context — a false coverage claim inside
-# the coverage layer, which is this runner's own defect class. Written rather
-# than the sentence deleted, because the claim is worth making true.
-if [ "$SELFTEST" = yes ] && [ -f "$ROOT/README.md" ] && [ -d "$ROOT/commands" ]; then
-    for c in "$ROOT"/commands/*.md; do
-        [ -f "$c" ] || continue
-        name=$(basename "$c" .md)
-        grep -q "crochet:$name" "$ROOT/README.md" ||
-            note "commands/$name.md has no row in README.md"
-    done
-    # The other direction. A skill on the internal-skills line has no stub by
-    # design, so exempt only the names on that line — the guard must be about
-    # the name under test. tr because the case below matches space-delimited
-    # words and sort emits newlines.
+# --------------------------------------------------- README against skills/
+# Claude Code loads a plugin skill only from skills/<name>/SKILL.md. A skill
+# under any other name installs and lists nothing, and no other check here
+# would notice, so every skill directory must hold one. The README then names
+# each skill in both directions: user-invocable ones in its table, internal ones
+# (user-invocable: false) on its internal-skills line. tr because the case below
+# matches space-delimited words and sort emits newlines.
+if [ "$SELFTEST" = yes ] && [ -f "$ROOT/README.md" ] && [ -d "$ROOT/skills" ]; then
     internal=$(grep -i 'internal' "$ROOT/README.md" | grep -oE 'crochet:[a-z-]+' |
                sed 's/^crochet://' | sort -u | tr '\n' ' ')
+    for d in "$ROOT"/skills/*/; do
+        name=$(basename "$d")
+        if [ ! -f "$d/SKILL.md" ]; then
+            note "skills/$name has no SKILL.md, so Claude Code loads nothing from it"
+            continue
+        fi
+        if sed -n '2,/^---$/p' "$d/SKILL.md" | grep -q '^user-invocable: false$'; then
+            case " $internal " in
+                *" $name "*) ;;
+                *) note "skills/$name is internal but not on README.md's internal-skills line" ;;
+            esac
+        else
+            grep -q "^| \`crochet:$name\` |" "$ROOT/README.md" ||
+                note "skills/$name has no row in README.md's skills table"
+        fi
+    done
     for name in $(grep -oE 'crochet:[a-z-]+' "$ROOT/README.md" | sed 's/^crochet://' | sort -u); do
-        [ -f "$ROOT/commands/$name.md" ] && continue
-        case " $internal " in *" $name "*) continue ;; esac
-        note "README.md names crochet:$name with no commands/$name.md"
+        [ -f "$ROOT/skills/$name/SKILL.md" ] ||
+            note "README.md names crochet:$name with no skills/$name/SKILL.md"
     done
 fi
 

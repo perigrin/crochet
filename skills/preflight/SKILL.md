@@ -1,6 +1,7 @@
 ---
 name: preflight
 description: Internal infrastructure skill — runs before every crochet skill to check git-zhi availability and version, read or create the capabilities manifest, cross-check it against the system-reminder skill list, report pipeline orientation, and return a capabilities map
+user-invocable: false
 ---
 <!-- ABOUTME: Internal infrastructure skill invoked at the start of every crochet skill invocation. -->
 <!-- ABOUTME: Checks git-zhi availability and maintains the capabilities manifest at .claude/crochet/capabilities.json. -->
@@ -73,7 +74,7 @@ Set `"installed": true` for a plugin if any of its skills are found. Set each sk
 
 The system-reminder lists available skills at runtime. After reading the manifest, compare the `superpowers:*` and `paad:*` skill names in the system-reminder against the manifest entries. If a skill appears in system-reminder but not the manifest, or appears in the manifest but not system-reminder, that is a discrepancy — update the manifest and report the change.
 
-**Crochet's own skills are deliberately absent from the manifest, and must not be added.** Each one ships in this plugin, so it is always present — there is nothing to detect. A `crochet:*` skill also cannot be cross-checked here: the runtime list carries only skills with a `commands/` stub, so every internal one (`preflight`, `alignment`, `pushback`, `discernment`, `how-to-use-git-zhi`) is invisible to it by construction.
+**Crochet's own skills are deliberately absent from the manifest, and must not be added.** Each one ships in this plugin, so it is always present — there is nothing to detect. A `crochet:*` skill missing from the runtime list means the plugin itself did not load, which is a finding to report to the user, not a capability to record.
 
 So never guard a crochet sibling behind a capability check. The check cannot pass, the guarded branch never runs, and the `Otherwise` fallback becomes a silent second implementation of the thing the sibling exists to hold. Invoke it directly. The conditional pattern exists for plugins that may not be installed, which crochet is not to itself.
 
@@ -168,7 +169,7 @@ The skill is named explicitly. The fallback is the simpler or current inline beh
 
 ## Key Constraints
 
-- **No command stub.** Preflight has no corresponding file in `commands/`. It is not a user-invokable slash command. Other crochet skills invoke it by name as their first step.
+- **Internal.** Preflight sets `user-invocable: false`, so it is not a slash command. Other crochet skills invoke it by name as their first step.
 - **Lightweight and automatic.** Preflight is designed to be fast. It is not a thorough environment health check — that is the job of `crochet:verify`.
 - **Never block on discrepancy.** When the manifest is updated, tell the user what changed and continue. Do not pause for confirmation.
 - **Never reimplement plugin skills.** When a plugin skill is available, delegate to it. Describe what to do, not how to do it.

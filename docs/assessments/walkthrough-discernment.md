@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/discernment/discernment.md
+  - skills/discernment/SKILL.md
 ---
 
 # Walkthrough: crochet:discernment

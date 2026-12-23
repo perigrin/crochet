@@ -1,6 +1,7 @@
 ---
 name: alignment
 description: Internal coverage lens used by chain-review — verifies that refinement output covers the PRD completely without scope creep, checking requirements coverage, scope compliance, and dependency direction
+user-invocable: false
 ---
 
 <!-- ABOUTME: Internal skill invoked by crochet:chain-review to verify refinement output against its PRD. -->

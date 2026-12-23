@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/how-to-use-git-zhi/how-to-use-git-zhi.md
+  - skills/how-to-use-git-zhi/SKILL.md
 ---
 
 # Verification integrity in git-zhi

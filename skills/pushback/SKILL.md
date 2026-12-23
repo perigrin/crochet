@@ -1,6 +1,7 @@
 ---
 name: pushback
 description: Plan quality validation for issue chains — catches sizing problems, missing QA tasks, dependency cycles, critical chain issues, untestable acceptance criteria, and ACs whose commands git-zhi-verify cannot execute, before chain-review completes
+user-invocable: false
 ---
 
 ## Prerequisites

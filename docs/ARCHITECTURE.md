@@ -2,7 +2,6 @@
 stability: 2
 covers:
   - skills
-  - commands
   - .claude-plugin/plugin.json
   - t
   - xt
@@ -27,10 +26,9 @@ nowhere.
 ## Project Structure
 
 ```
-.claude-plugin/plugin.json   — plugin manifest (name, version, skill/command dirs)
-skills/<name>/<name>.md      — skill definitions (the LLM instructions)
+.claude-plugin/plugin.json   — plugin manifest (name, version, skills directory)
+skills/<name>/SKILL.md       — skill definitions (the LLM instructions)
 skills/<name>/*.md           — supporting files (agent prompts, templates, procedures)
-commands/<name>.md           — user-invocable stubs that delegate to skills
 docs/                        — the live layer and the archive
 t/, xt/                      — product and project checks
 ```
@@ -115,11 +113,12 @@ because nothing distinguishes it from having forgotten.
 
 ## Core Components
 
-A **skill** is a markdown file with `name` and `description` frontmatter
-followed by instructions an agent follows. A **command** is a thin stub
-delegating to one. Skills without a stub are internal by construction, not by
-convention, and say so in their own text — the absence of a file is not a claim
-anyone can read.
+A **skill** is a `SKILL.md` file with `name` and `description` frontmatter
+followed by instructions an agent follows. Claude Code loads a plugin's skills
+only from `skills/<name>/SKILL.md`, and a user invokes one as `/crochet:<name>`,
+with any trailing text reaching the skill as its arguments. An internal skill
+carries `user-invocable: false` in its frontmatter, which keeps it off the `/`
+menu while other skills still invoke it by name, and says so in its own text.
 
 | Skill | Role |
 |---|---|
@@ -141,7 +140,7 @@ anyone can read.
 | `how-to-use-git-zhi` | Agent-facing command reference, consulted before running `git zhi` |
 
 `preflight`, `alignment`, `pushback`, `discernment` and `how-to-use-git-zhi`
-have no command stub.
+are internal: `user-invocable: false`.
 
 **Refinement dispatches four roles in sequence**, each with its own system
 prompt in `skills/refinement/`:
@@ -175,10 +174,9 @@ until a live worker returns, and ends the run when none is live, so a
 **Every subagent crochet dispatches names its model, and the role decides
 which.** Dispatches made inside another plugin's skill, such as paad's
 sub-lenses, are that plugin's to choose. Judgment runs on `opus`: a gate
-reviewer, a review lens, a discernment participant, a refinement role. A gate
-that wrongly passes a change costs more than the tokens a stronger model spends. Assessment runs its participants on `fable`, the most
-capable model, because it decides whether a decision is accepted at all, and
-every later gate judges against what it accepted. Mechanical work runs on
+reviewer, a review lens, a discernment participant (assessment's included), a
+refinement role. A gate that wrongly passes a change costs more than the tokens
+a stronger model spends. Mechanical work runs on
 `haiku`: a runner executes the acceptance criteria and the test command, writes
 their raw output to files and gives no verdict, and the reviewer after it reads
 those files rather than the runner's summary, because a cheap model can misread
