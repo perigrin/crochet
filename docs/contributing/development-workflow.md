@@ -53,7 +53,9 @@ order, cheapest first:
    `skills/execute/SKILL.md` — the orchestrator assigns each pick, the worker
    confirms it with `next`, starts it and checks ownership. It prints one
    `ok`/`not ok` line per property, naming the scratch issues it judged, and
-   exits non-zero on any `not ok`. It refuses to run below the
+   exits non-zero on any `not ok`. It prints a `1..20` plan first and fails
+   when a run judges fewer properties than that, so a deleted case fails the
+   run rather than going quiet. It refuses to run below the
    `git_zhi_min_version` in `.claude-plugin/plugin.json`, because the protocol
    leans on behaviour observed at that version. Besides the selection cases it
    drives the refusal cases: a start refused for a `wip_limit` slot held from
