@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/execute/execute.md
+  - skills/execute/SKILL.md
 ---
 
 <!-- The subject of docs/assessments/issue-26-selection.md as accepted at revision r8. Earlier revisions are not kept; the ledger records what changed and why. -->

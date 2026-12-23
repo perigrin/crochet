@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/assess/assess.md
+  - skills/assess/SKILL.md
 ---
 
 # Walkthrough: crochet:assess

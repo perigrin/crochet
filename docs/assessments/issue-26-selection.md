@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/execute/execute.md
+  - skills/execute/SKILL.md
 ---
 
 # Assessment: issue #26, milestone-scoped worker selection in execute

@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/preflight/preflight.md
+  - skills/preflight/SKILL.md
 ---
 
 # Three ways `docs health` reports health it has not established

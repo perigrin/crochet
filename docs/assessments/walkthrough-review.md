@@ -1,7 +1,7 @@
 ---
 stability: 1
 covers:
-  - skills/review/review.md
+  - skills/review/SKILL.md
 ---
 
 # Walkthrough: crochet:review
