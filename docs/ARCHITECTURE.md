@@ -134,13 +134,24 @@ menu while other skills still invoke it by name, and says so in its own text.
 | `onboard` | Walks a repository through git-zhi adoption |
 | `import` | Brings tickets in from an external tracker |
 | `report` | Renders narrative reports from templates |
-| `alignment` | Coverage lens: does the chain cover its spec? Called by `chain-review` |
+| `alignment` | Coverage lens: does the chain cover its spec? Called by `chain-review`, which hands spec and chain to `paad:alignment` where it is installed |
 | `pushback` | Plan-quality lens: sizing, dependencies, criterion executability. Called by `chain-review` |
 | `discernment` | Convergence mechanism: rounds of independent participants to a fixed point. Called by `assess`, `chain-review` and `review` |
 | `how-to-use-git-zhi` | Agent-facing command reference, consulted before running `git zhi` |
 
 `preflight`, `alignment`, `pushback`, `discernment` and `how-to-use-git-zhi`
 are internal: `user-invocable: false`.
+
+**The chain reaches a document-reading skill as a document.** `git zhi
+milestone show <m> --format markdown` renders a milestone and its issues as one
+file, so a skill that compares documents, such as `paad:alignment`, reads the
+chain the way it reads a plan. The rendering is a copy: editing it changes
+nothing, so a change a reader proposes is made through the CLI. Where
+`paad:alignment` is available, chain-review runs it over the spec and the
+rendered chain, and crochet's own alignment lens keeps only what a document
+cannot show: dependency direction against the codebase, and whether each issue
+carries negative scenarios. `paad:alignment` waits on the user between findings,
+so it runs in chain-review's own session rather than as a dispatched lens.
 
 **Refinement dispatches four roles in sequence**, each with its own system
 prompt in `skills/refinement/`:
