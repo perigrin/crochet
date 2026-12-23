@@ -117,8 +117,8 @@ echo "1..$PLAN"
 pass() { echo "ok - $*"; echo x >> "$TMP/verdicts"; }
 fail() { echo "not ok - $*"; echo x >> "$TMP/fails"; echo x >> "$TMP/verdicts"; }
 
-# A read concurrent with a worker's write can fail on 0.7.2 with "ref file is
-# empty". The orchestrator's own reads are retried; a worker's next and start
+# A read concurrent with a worker's write could fail on 0.7.2 with "ref file is
+# empty"; 0.8.0 retries a single lookup, but a listing can still meet it. The orchestrator's own reads are retried; a worker's next and start
 # are not, because the protocol makes any failure there a stand-down.
 retry() {
     _i=0
