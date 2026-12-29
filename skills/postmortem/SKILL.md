@@ -5,11 +5,11 @@ description: Generate a mandatory process retrospective at milestone completion 
 
 # crochet:postmortem
 
-Required at milestone completion. A process retrospective, not a bug report. Modeled on Esther Derby's retrospective framework.
+This skill is required at milestone completion. It produces a process retrospective, not a bug report. Its model is Esther Derby's retrospective framework.
 
 ## Trigger
 
-All issues done, resolution command passed, verify clean. Invoked before `git zhi milestone edit --state complete`.
+Start when all issues are done, the resolution command passed, and verify is clean. Invoke this skill before `git zhi milestone edit --state complete`.
 
 ## Preflight
 
@@ -18,15 +18,15 @@ Invoke `crochet:preflight` as the first step. Use the returned capabilities map 
 ## Verification
 
 **If `superpowers:verification-before-completion` is available** (check preflight capabilities):
-  Invoke it now, before data gathering. Follow it; do not reimplement it.
+  Invoke it now, before data gathering. Follow it. Do not reimplement it.
 
 **Otherwise (not available):**
-  Note that verification-before-completion is unavailable. Gather available
-  data sources and note any missing sources in the postmortem output.
+  Note that verification-before-completion is unavailable. Gather the available
+  data sources. Note each missing source in the postmortem output.
 
 ## Data Gathering
 
-Collect all inputs via `git zhi` CLI commands:
+Collect all inputs with `git zhi` CLI commands:
 
 ```bash
 # Issues in this milestone
@@ -48,86 +48,86 @@ git zhi sanbao <name> --format json
 git log <session-sha-ranges>
 ```
 
-If a plugin is not on `$PATH`, skip its data with a note in the postmortem.
+If a plugin is not on `$PATH`, skip its data and add a note in the postmortem.
 
 ## Postmortem Structure
 
-Generate a markdown document structured around four questions:
+Generate a markdown document with a structure of four questions:
 
 ### 1. What worked well?
 
 Analyze the data for positive signals:
 
-- **Clean execution:** Issues with low commit counts (below MPG average), no reopens, ACs passing first time. Name the specific issues.
-- **Accurate decomposition:** Issues that did not need splitting, merging, or cancellation. Was the issue sizing right?
-- **Successful parallelization:** Workers that operated independently without merge friction. Were path predictions accurate?
-- **Effective quality gates:** Did negative scenarios from the SQE agent catch problems? Did verify find regressions before manual review?
+- **Clean execution:** Issues with low commit counts (below the MPG average), no reopens, and ACs that passed the first time. Name the specific issues.
+- **Accurate decomposition:** Issues that did not need a split, a merge, or a cancellation. Was the issue size correct?
+- **Successful parallelization:** Workers that operated independently without merge friction. Were the path predictions accurate?
+- **Effective quality gates:** Did the negative scenarios from the SQE agent catch problems? Did verify find regressions before manual review?
 
 ### 2. What didn't work?
 
 Analyze the data for negative signals:
 
 - **Worker struggles:** Issues with high commit counts (above 2x MPG), negative sentiment trajectories, reopened issues, session abandonment. What made them hard?
-- **Decomposition errors:** Issues that were split or merged mid-milestone, undeclared coupling discovered via lineage, cancelled issues that represented scope mistakes.
-- **Forecast misses:** Predicted vs actual completion time — and *why* the forecast was off, not just that it was. Was the critical chain longer than expected? Did parallelization not materialize?
-- **Quality gaps:** ACs that passed but should not have (false positives), regressions caught late, doc drift.
+- **Decomposition errors:** Issues that were split or merged mid-milestone, undeclared coupling that lineage showed, and cancelled issues that were scope mistakes.
+- **Forecast misses:** Predicted and actual completion time. Explain *why* the forecast was wrong, not only that it was. Was the critical chain longer than expected? Did parallelization not occur?
+- **Quality gaps:** ACs that passed but must not have passed (false positives), regressions found late, doc drift.
 
 ### 3. What puzzles us?
 
-Flag unexpected patterns:
+Flag patterns that you did not expect:
 
-- Issues that were easy on paper but hard in practice (or vice versa)
-- Anomalous telemetry — speed changes mid-milestone, sudden MPG spikes
-- Lineage surprises — coupling nobody anticipated
-- Sentiment anomalies without obvious cause
+- Issues that were easy on paper but hard in practice (or the opposite)
+- Anomalous telemetry: speed changes mid-milestone, sudden MPG spikes
+- Lineage surprises: coupling that nobody anticipated
+- Sentiment anomalies without an obvious cause
 
 ### 3.5. Where did a human have to act, and what would have let the agent proceed?
 
-The autonomy audit. Crochet exists to maximise the autonomy of agents
-delivering software in collaboration with a human, so every point where the loop
-stopped for a person is a defect to engineer away rather than a fact to record.
+This is the autonomy audit. Crochet exists to maximise the autonomy of agents
+that deliver software in collaboration with a human. So each point where the loop
+stopped for a person is a defect to remove by engineering, not a fact to record.
 
-Ask it of each interruption:
+Ask this question about each interruption:
 
-- **Reopen cycles and stuck issues** — what did the agent lack that a human
+- **Reopen cycles and stuck issues** — what did the agent not have that a human
   supplied?
-- **Readiness checks that stopped and asked** — was the question answerable from
-  the repository? If it was, the gate should have answered it.
+- **Readiness checks that stopped and asked** — could the repository answer the
+  question? If it could, the gate should have answered it.
 - **Permissions and refusals** — a denied tool call is friction with a cause.
-- **Escalations** — a judgment call handed up. Was it genuinely the human's, or
-  did it only feel that way from the inside?
+- **Escalations** — the agent handed up a judgment call. Was it really the
+  human's call, or did it only seem so from the inside?
 
-**Not every interruption is a defect.** Collaboration is the point, and a human
-making a judgment the protocol reserves for them — the direction of the
-repository, a decision to decline, an override — is the system working. The
-audit distinguishes friction from collaboration rather than counting every human
+**Not every interruption is a defect.** Collaboration is the goal. The protocol
+reserves some judgments for a human: the direction of the repository, a decision
+to decline, an override. When a human makes such a judgment, the system works. The
+audit separates friction from collaboration. It does not count every human
 touch as waste.
 
-**The actor telemetry is not the source, yet.** Worker identity prefixes a
-transition's actor with `human:` or `agent:`, which looks like the right signal
-and is not: the prefix records whether `ZHI_ACTOR` was set on that `git zhi`
-command, not who acted. Execute's dispatch mints the worker token that
-`ZHI_ACTOR` carries, so refinement, chain-review and a backfilling review all
-write transitions without one. An audit keyed on it today
-would report every agent action as a human interruption. Ask the question of the
-session instead, and use the query once identity discipline reaches every skill
+**The actor telemetry is not the source, yet.** Worker identity puts a `human:`
+or `agent:` prefix on the actor of a transition. This looks like the correct
+signal, but it is not. The prefix records whether `ZHI_ACTOR` was set on that
+`git zhi` command, not who acted. `ZHI_ACTOR` carries the worker token that the
+dispatch of execute mints. So refinement, chain-review and a backfilling review
+all write transitions without one. An audit that uses the prefix today would
+report every agent action as a human interruption. Ask the question of the
+session instead. Use the query when identity discipline reaches every skill
 that writes a transition.
 
 ### 4. What will we change?
 
-Propose concrete, actionable process changes:
+Propose concrete process changes that someone can act on:
 
 - **Decomposition improvements:** "Issues touching package X averaged 12 commits versus 4 for other packages — consider thinner slices in X-heavy milestones"
 - **Convention changes:** "The SQE agent's negative scenarios caught 2 regressions — maintain this practice" or "Issue steps were too prescriptive and the agent had to deviate — use lighter steps"
 - **Tooling observations:** "The frontmatter library returns `[]byte` not `io.Reader` — add to coding conventions"
 - **Estimation corrections:** "Critical chain was underestimated by 30% due to undeclared coupling — decomposer should flag shared config files"
 
-Each recommendation should be specific enough that a future `crochet:refinement` run can act on it.
+Make each recommendation specific enough that a future `crochet:refinement` run can act on it.
 
 ## Output
 
-Write the postmortem to the archive first. That write is unconditional and is
-what makes the retrospective durable:
+Write the postmortem to the archive first. Always do this write. It makes the
+retrospective durable:
 
 ```bash
 mkdir -p docs/postmortems
@@ -155,13 +155,13 @@ Data sources: issue list, milestone telemetry, verify results, docs health, sanb
 EOF
 ```
 
-`mkdir -p` is not redundant: `git zhi docs init` creates `docs/postmortems/`
-but git does not track empty directories, so the first clone of a scaffolded
-repo has no such directory.
+`mkdir -p` is not redundant. `git zhi docs init` creates `docs/postmortems/`,
+but git does not track empty directories. So the first clone of a scaffolded
+repo does not have that directory.
 
-Then attach it to the milestone, but only if the installed binary supports it.
-The flag exists at git-zhi HEAD and not in every released build, so probe
-rather than assume:
+Then attach the postmortem to the milestone, but only if the installed binary
+supports the flag. The flag exists at git-zhi HEAD and not in every released
+build. So probe; do not assume:
 
 ```bash
 if git zhi milestone edit --help 2>&1 | grep -q -- '--postmortem'; then
@@ -169,14 +169,14 @@ if git zhi milestone edit --help 2>&1 | grep -q -- '--postmortem'; then
 fi
 ```
 
-Note the sentinel. `--postmortem` takes a value, and `-` is what makes it read
-stdin; a bare `--postmortem` before a heredoc consumes the next argument
-instead, which is how every postmortem written by this skill was silently lost.
+Note the sentinel. `--postmortem` takes a value, and `-` makes it read stdin.
+A bare `--postmortem` before a heredoc consumes the next argument instead. Because
+of this, every postmortem that this skill wrote was silently lost.
 
 ## Constraints
 
-- The postmortem is about **process**, not product. Code quality is handled by verify, sanbao, and docs. The postmortem asks: how is our way of working holding up?
-- Do not propose specific documentation updates — that is the technical writer's concern
-- Every claim must reference specific data (issue IDs, metric values, commit counts)
-- Recommendations must be actionable — "do better" is not a recommendation
-- Write it to be read in one sitting by someone who did not run the milestone: the four questions, the audit and the data behind them, and nothing a reader would skip.
+- The postmortem is about **process**, not product. Verify, sanbao, and docs handle code quality. The postmortem asks: how well does our way of working hold up?
+- Do not propose specific documentation updates. That is the concern of the technical writer.
+- Make every claim reference specific data (issue IDs, metric values, commit counts).
+- Make recommendations that someone can act on. "Do better" is not a recommendation.
+- Write it so that a person who did not run the milestone can read it in one sitting. Include the four questions, the audit and the data behind them, and nothing that a reader would skip.

@@ -1,11 +1,11 @@
 ---
 name: onboard-procedure
-description: Human-executable adoption procedure for git-zhi — step-by-step walkthrough from blank repo to working chain
+description: Procedure that a human can execute to adopt git-zhi. A step-by-step walkthrough from a blank repo to a working chain
 ---
 
 # git-zhi Onboard Procedure
 
-A step-by-step procedure for adopting git-zhi in an existing repository. Every step works from the terminal without Crochet. The `crochet:onboard` skill automates this sequence.
+This is a step-by-step procedure to adopt git-zhi in an existing repository. Every step works from the terminal without Crochet. The `crochet:onboard` skill automates this sequence.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ git log --oneline -5               # active repository?
 cat CONTRIBUTING.md 2>/dev/null    # contributor docs?
 ```
 
-**Decision point:** If `refs/zhi/` already exists, this repo has been onboarded before. Ask whether to continue (extend) or start fresh (delete refs first).
+**Decision point:** If `refs/zhi/` already exists, someone onboarded this repo before. Ask whether to continue (extend) or to start fresh (delete the refs first).
 
 ## Step 2: Scaffold Documentation
 
@@ -29,10 +29,10 @@ cat CONTRIBUTING.md 2>/dev/null    # contributor docs?
 git zhi docs init
 ```
 
-Creates `docs/` directory structure and living documents. Preserves existing `CONTRIBUTING.md` content.
+This command creates the `docs/` directory structure and living documents. It keeps the existing `CONTRIBUTING.md` content.
 
-**Fit the scaffold to your repo before verifying.** What `docs init` writes is
-a template, not a description of your project:
+**Fit the scaffold to your repo before verifying.** `docs init` writes a
+template, not a description of your project.
 
 ```bash
 # 1. The contributing docs describe git-zhi's Go build. Rewrite or remove them,
@@ -61,7 +61,7 @@ git checkout -- docs/ CONTRIBUTING.md
 
 ## Step 3: Bootstrap History
 
-Determine your team's commit message convention for ticket references.
+Find the convention that your team uses for ticket references in commit messages.
 
 **Preview first (always):**
 ```bash
@@ -72,7 +72,7 @@ git zhi historian --title-match "LOPS-*" --label LOPS --dry-run
 git zhi historian --dry-run
 ```
 
-Review the output: commit count, estimated issues, mapping coverage.
+Examine the output: commit count, estimated issues, mapping coverage.
 
 **Execute:**
 ```bash
@@ -88,7 +88,7 @@ git zhi historian status
 # Expected: >80% coverage with ticket prefixes, 40-70% without
 ```
 
-**Rollback:** Delete all historian-created refs:
+**Rollback:** Delete all the refs that the historian created:
 ```bash
 # WARNING: destructive — removes all imported issues
 git for-each-ref --format='%(refname)' refs/zhi/_/issues/ | xargs -n1 git update-ref -d
@@ -96,24 +96,24 @@ git for-each-ref --format='%(refname)' refs/zhi/_/issues/ | xargs -n1 git update
 
 ## Step 4: Triage Unmapped Commits (Optional)
 
-If coverage is below your threshold:
+If the coverage is below your threshold, run this command:
 
 ```bash
 git zhi historian triage
 ```
 
-Interactive mode presents unmapped commit clusters one at a time. For each:
+Interactive mode shows the unmapped commit clusters one at a time. For each cluster, select one of these options:
 - `[a]ssign` to an existing issue
 - `[n]ew issue` to create a standalone issue
 - `[s]kip` to leave unmapped
 - `[m]erge` with an adjacent cluster
 - `[q]uit` to stop triaging
 
-Triage is incremental — quit and resume later.
+Triage is incremental. You can quit and continue later.
 
 ## Step 5: Configure Tracker Sync (Optional)
 
-If your team uses Jira:
+If your team uses Jira, configure the sync:
 
 ```bash
 # Configure credentials
@@ -133,7 +133,7 @@ git config zhi.sync.jira.actor.perigrin "chris.prather@example.com"
 git zhi jira sync --dry-run
 ```
 
-Review the dry-run output for unexpected matches or conflicts.
+Examine the dry-run output for unexpected matches or conflicts.
 
 **Execute:**
 ```bash
@@ -148,17 +148,17 @@ git config --remove-section zhi.sync.jira
 
 ## Step 6: Enrich from Tracker (Optional)
 
-If historian issues have tracker IDs and you want Jira metadata:
+If the historian issues have tracker IDs and you want Jira metadata, run this command:
 
 ```bash
 git zhi jira enrich <milestone>
 ```
 
-Augments historian-created issues with Jira titles, descriptions, and assignees.
+This command adds Jira titles, descriptions, and assignees to the issues that the historian created.
 
 ## Step 7: Verify Baseline
 
-Check that telemetry makes sense:
+Make sure that the telemetry makes sense:
 
 ```bash
 git zhi milestone show
@@ -180,7 +180,7 @@ git zhi sanbao <milestone>
 git zhi next
 ```
 
-The chain is live. The recommended workflow:
+The chain is live. Use this recommended workflow:
 
 ```bash
 git zhi next                           # what should I work on?
@@ -190,7 +190,7 @@ git zhi issue edit <id> --state done   # mark complete
 git zhi next                           # HEAD advances
 ```
 
-For parallel work with agents:
+For parallel work with agents, use these commands:
 
 ```bash
 git zhi list --ready                   # what can run in parallel?
