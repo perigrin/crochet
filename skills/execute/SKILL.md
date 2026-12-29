@@ -3,6 +3,9 @@ name: execute
 description: Drive the full SDLC execution loop — pick issues from the DAG, run TDD with review gates, close issues, complete the milestone
 ---
 
+<!-- ABOUTME: Drives the execution loop: assigns picks to workers, runs TDD per issue, and gates each issue. -->
+<!-- ABOUTME: Covers worker identity, the selection protocol, review tiers and milestone completion. -->
+
 ## Prerequisites
 
 Invoke `crochet:preflight` as the first action. This plugin contains it, so it
@@ -24,7 +27,7 @@ user says "execute", "build this", or "start working."
 
 The input is a milestone name (e.g., `v0.3.4`). If the user gives no milestone
 name, use `git zhi milestone list --format json`
-to find the active milestone (state != completed).
+to find the active milestone (state neither `completed` nor `stopped`).
 
 `--step` is the only flag. It asks for confirmation before each issue.
 Without it, execution runs straight through. See Loop control in Step 2.
@@ -181,6 +184,10 @@ git zhi issue list --ready --milestone <milestone> --format json
 git zhi list --critical --format json
 git zhi issue edit <id> --assign agent:<run-id>-<n>
 ```
+
+These commands are the orchestrator's, so they carry no `ZHI_ACTOR`. The
+worker's token goes only on the commands that the worker runs. The give-back
+below is also the orchestrator's.
 
 On 0.8.0, `--assign` overwrites the assignment that the issue holds, and it
 overwrites a human's assignment too. The pool read and the assign are two
@@ -348,7 +355,7 @@ the check reads it back:
 1. Wait at least the settle interval, five seconds. Then read the issue again:
 
    ```bash
-   git zhi issue show <id> --format json
+   ZHI_ACTOR=agent:<run-id>-<n> git zhi issue show <id> --format json
    ```
 
    The wait is the point. A concurrent start that lost hides in the moment
@@ -478,7 +485,7 @@ detection.
 
 Read the full context of the issue:
 ```bash
-git zhi issue show <id> --format json
+ZHI_ACTOR=agent:<run-id>-<n> git zhi issue show <id> --format json
 ```
 
 Extract these from the issue:
@@ -540,15 +547,15 @@ Sanbao operates at milestone scope. Extract the target issue's metrics from
 the per-issue `difficulties[]` array and from the `complexity` domain in the
 JSON output.
 
-**Choose the review tier yourself from those numbers.** The tier is TIER_1
+**Choose the review tier yourself from those numbers.** The tier is Tier 1
 (`paad:alignment` only) when all of these are true:
 
 - the difficulty score is below 0.4;
 - there are at most 2 hotspot files;
-- MPG is at most 3;
+- MPG is at most 3. MPG is the issue's commit count, the sum of `commits` over its `sessions[]`. Sanbao's per-issue entry does not carry it, so read it with `git zhi issue show <id> --format json | jq '[.sessions[]?.commits] | add // 0'`;
 - no change coupling is unexpected for this issue's scope.
 
-Otherwise, the tier is TIER_2 (the full PAAD suite). The thresholds are
+Otherwise, the tier is Tier 2 (the full PAAD suite). The thresholds are
 arithmetic. Only the decision whether a coupling pair is unexpected needs a
 judgment, and you have the issue's context to make it. Record the tier and the
 numbers that caused it in the gate log.
@@ -631,7 +638,7 @@ in writing and not silently.
   ```
 
 **Record the tier and the outcome, including on a clean pass**, as a checklist
-entry in the milestone body. Record which tier the analyst chose and why, which
+entry in the milestone body. Record which tier you chose in Step 3.5 and why, which
 lenses ran, and whether the gate was backfilled. Then go back to Step 2. Its
 "After every return" section re-enters the pick, where the orchestrator assigns
 the next issue and `next` hands it over. Its Loop control section decides
@@ -660,7 +667,9 @@ criterion in the milestone body is worth writing.
 
 **Record a checklist entry in the milestone body** with **when execute was
 satisfied, by whom, and whether it was backfilled**. Execute's derived signal is
-the `Implements:` trailer on its commits, which shows that execute ran. It
+the `Implements:` trailer on its commits, which shows that execute ran. Thus,
+when the milestone implements a numbered decision, give each commit the
+trailer `Implements: NNNN` in its final trailer block. It
 cannot show that execute backfilled and did not run in place, and the entry is
 for that. Where the entry and the trailer disagree, the disagreement is itself
 a finding.

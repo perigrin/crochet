@@ -3,6 +3,9 @@ name: import-github
 description: Import GitHub Issues into git-zhi. Fetches issues and native dependencies with the gh CLI, maps fields, presents them for review, and creates issues with two-pass dependency wiring
 ---
 
+<!-- ABOUTME: Imports GitHub issues into git-zhi with the gh CLI, in two passes: issues, then dependencies. -->
+<!-- ABOUTME: Keeps a mapping from GitHub numbers to zhi UUIDs so that a re-run resumes. -->
+
 ## Prerequisites
 
 Before you continue, do these steps:
@@ -177,10 +180,27 @@ git zhi issue edit <uuid> --label "<label>"
 # Set assignee
 git zhi issue edit <uuid> --assign "human:<login>"
 
+# Set the tracker ID (every imported issue)
+echo '{"issue_id":"<uuid>","fields":{"tracker_id":"github:<owner>/<repo>#<number>"}}' |
+  git zhi issue edit --batch
+
 # Set state to done for closed GitHub issues
-git zhi issue edit <uuid> --state start
-git zhi issue edit <uuid> --state done
+ZHI_ACTOR=agent:import-<run-id> git zhi issue edit <uuid> --state start
+ZHI_ACTOR=agent:import-<run-id> git zhi issue edit <uuid> --state done --force
 ```
+
+`issue edit` has no flag for the tracker ID, so set it through `--batch`, which
+reads one JSON operation from stdin.
+
+A closed issue needs `--force` on `--state done`, and on that command only.
+Without it, git-zhi refuses with `cannot mark done: session has 0 commits`. The
+work happened outside this repository's sessions, so a session with no commits
+is correct here. Do not add `--force` to `--state start`: there it overrides
+`wip_limit`. If git-zhi refuses the start for `wip_limit`, stop and ask the
+user. Observed on 0.8.0.
+
+Do the start and the done for one issue before the next issue. git-zhi lets one
+actor hold one issue in progress.
 
 **Pass 2 — Wire dependencies:**
 

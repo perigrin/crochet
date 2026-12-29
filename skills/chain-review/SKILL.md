@@ -7,7 +7,7 @@ description: Pipeline gate between refinement and execute. It runs alignment (co
 
 # crochet:chain-review
 
-This pipeline gate runs after `crochet:refinement` produces a chain and before `crochet:execute` starts work. It verifies that the chain covers the PRD (alignment) and meets plan quality standards (pushback). Both lenses must pass before the chain moves to execution.
+This pipeline gate runs after `crochet:refinement` produces a chain and before `crochet:execute` starts work. It verifies that the chain covers the PRD (alignment) and meets plan quality standards (pushback). Both lenses must pass before the chain moves to execution, unless the user decides to proceed with findings open (Step 3). Step 4 records that decision.
 
 ## Position in Pipeline
 
@@ -35,7 +35,7 @@ Run `crochet:preflight` as the first step. It checks git-zhi availability and re
 chain-review runs two internal skills:
 
 - **crochet:alignment** — the coverage lens. It verifies that the refinement output covers the PRD completely, without scope creep. When `paad:alignment` is available, pass `paad` as its third argument. Requirements coverage and scope then come from Step 2.6, and the lens runs only the checks that a document cannot show.
-- **crochet:pushback** — the plan quality lens. It reviews the issue chain for sizing problems, missing QA tasks, dependency cycles, critical chain issues, untestable acceptance criteria, and ACs whose commands git-zhi-verify cannot execute.
+- **crochet:pushback** — the plan quality lens. It reviews the issue chain for sizing problems, missing QA tasks, dependency cycles, critical chain issues, untestable acceptance criteria, and ACs whose commands git zhi verify cannot execute.
 
 **If `dispatching-parallel-agents` is available** (check preflight capabilities):
   Dispatch alignment and pushback as concurrent agents, each on `opus`. Collect both result sets before you go to Step 2.5.
@@ -118,7 +118,10 @@ When a lens produces findings, present them and stop. Do not go to execution unt
 ## Step 4: Record the outcome
 
 Write a checklist entry into the milestone body. The entry records **when the
-gate was satisfied, by whom, and whether it was backfilled**. No derived signal
+gate was satisfied, by whom, and whether it was backfilled**. When the user
+continues to execution with findings open, the entry also names each open
+finding. An unrecorded skip cannot be told apart from a gate that was forgotten.
+No derived signal
 can supply these three fields. The existence of the chain shows that refinement
 ran. It cannot show that chain-review ran, and even less that it ran after the fact.
 

@@ -3,6 +3,9 @@ name: refinement
 description: Decompose a brainstorming spec into an executable git-zhi chain with milestone, issues, dependencies, and acceptance criteria
 ---
 
+<!-- ABOUTME: Decomposes an accepted spec into a git-zhi chain of milestone, issues and criteria. -->
+<!-- ABOUTME: Dispatches the architect, decomposer, SQE and technical writer prompts beside this file. -->
+
 ## Prerequisites
 
 Before you continue, run `which git-zhi` to make sure that `git-zhi` is available. If it is not found, run `crochet:install` to set it up.
@@ -64,17 +67,17 @@ If no assessment exists, **invoke `crochet:assess` for a cursory one**. Do not r
 
 People work around a gate that refuses. Then there is no gate and no record that someone skipped it.
 
+Do not change any other `state:` value. A decision that is already `accepted` stays in that state. Do not refine a decision that is `declined` or `superseded`. Report that, and stop.
+
 ### Step 1.6: Carry the assessment and the criteria onto the milestone
 
-After the architect names the milestone, do these steps:
+Run this step after Step 2, because it needs the milestone that the architect creates. Do these steps:
 
 1. **Rename the assessment to the milestone.** assess names it after the decision, because in the nominal position no milestone exists yet. Now a milestone exists. Rename `docs/assessments/<NNNN>.md` to `docs/assessments/<milestone>.md`.
 2. **Copy the assessment into the milestone body.** Use `milestone add --body` at creation, or `milestone edit --body` after creation. Always copy the assessment, and do not move it. The archive file is the durable record. `refs/zhi/` is not pushed, so the milestone body is in only one clone.
 3. **Carry the decision's acceptance criteria onto the milestone.** A milestone is the unit of delivery, and it had no criteria of its own. Criteria were on issues, which are units of work. The decision's criteria are the milestone's criteria, and `crochet:review` verifies them there.
 
 Without step 3, the delivery has no criteria at its own boundary. Then nothing checks the decision's acceptance criteria when the decision is delivered.
-
-Do not change any other `state:` value. A decision that is already `accepted` stays in that state. Do not refine a decision that is `declined` or `superseded`. Report that, and stop.
 
 ### Step 2: Architect Agent
 
@@ -140,7 +143,7 @@ After decomposition, two independent agents add to the issues. One agent adds ne
 **Produces:**
 - Doc update steps added to code issues (e.g., "update docs/architecture/parser-design.md")
 - Standalone documentation issues for new guides, ADRs, architecture overviews
-- Issues created one at a time via `git zhi issue add "<title>" --body "<body>"`, with dependencies wired after creation via `git zhi issue edit`
+- Issues created one at a time via `git zhi issue add "<title>" --milestone <name> --body "<body>"`, with dependencies wired after creation via `git zhi issue edit`
 
 ### Step 6: Report
 
@@ -165,6 +168,6 @@ Run: git zhi list
 ## Key Constraints
 
 - Do all chain interaction through `git zhi` CLI commands. Never access `refs/zhi/` directly.
-- The quality agent never sees implementation code. It sees only specs and acceptance criteria.
+- The SQE agent never sees implementation code. It sees only specs and acceptance criteria.
 - Run each agent role as a new subagent on `opus`, with its own system prompt. Name the model on the dispatch.
 - Lazy init is idempotent. It is safe to run on repos that already have the docs structure.

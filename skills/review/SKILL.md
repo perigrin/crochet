@@ -64,17 +64,17 @@ of the empty set looks the same as a review that found a branch sound. The first
 review is worthless. `paad:agentic-review` guards this explicitly, which includes
 the exit-status half. This skill cited that half and then did not do it.
 
-Everywhere below, `pu...HEAD` means `$BASE...HEAD` with the base that you resolve
-here.
+Every command below uses `$BASE`, the base that you resolve here. Never write
+`pu` in its place.
 
 **If no milestone was named**, resolve the active one as `crochet:execute` does.
-Run `git zhi milestone list --format json`. Take the milestone whose state is not
-completed. Stop only if that result is *ambiguous*. A review of a delivery must
+Run `git zhi milestone list --format json`. Take the milestone whose state is neither
+`completed` nor `stopped`. Stop only if that result is *ambiguous*. A review of a delivery must
 know which delivery it is. But you can usually derive the name, so it is not
 missing. An empty result is the finished-pull-request path below, not a reason to
 stop.
 
-If you find a defect in a sibling file, report it. Do not stop for it. A stop
+**A defect in a sibling file is not a reason to stop.** Report it and continue. A stop
 would leave the only entry point to a mandatory gate unable to run unattended.
 
 **If preflight reported that there is no chain**, believe it. Then continue,
@@ -102,7 +102,7 @@ it.
 ## Step 1: The subject is the branch diff
 
 ```bash
-git diff pu...HEAD
+git diff "$BASE...HEAD"
 ```
 
 A milestone is a unit of delivery. A unit of delivery is a pull request. The diff
@@ -128,7 +128,7 @@ has no trailers, only a free-markdown body. An earlier draft of this skill said
 otherwise.
 
 ```bash
-git log pu..HEAD --format='%(trailers:key=Implements,valueonly)' | tr -d ' ' | sort -u
+git log "$BASE..HEAD" --format='%(trailers:key=Implements,valueonly)' | tr -d ' ' | sort -u
 ```
 
 If that command gives nothing, the delivery cites no decision, and that is itself
@@ -212,7 +212,8 @@ looks and two.
 
 **Delegate the convergence to `crochet:discernment`.** Pass the branch diff as the
 subject. Pass the lenses above as participants. Pass the milestone body as the
-destination of the minute.
+destination of the minute. On the no-chain path in Step 0, pass
+`docs/assessments/<branch>.md` instead.
 
 Do no capability check. It ships in this plugin, so within one release it is
 present with this skill or absent with it. The conditional pattern above is for
@@ -259,7 +260,8 @@ finds nothing at the milestone level.
 
 ## Step 5: Record the outcome
 
-Write a checklist entry into the milestone body. It carries **when the gate was
+Write a checklist entry into the milestone body. On the no-chain path in Step 0,
+write it into `docs/assessments/<branch>.md` instead. It carries **when the gate was
 satisfied, by whom, and whether it was backfilled**. A derived signal cannot
 supply these three fields. A trailer shows that execute ran. It cannot show
 whether review backfilled or ran in place.

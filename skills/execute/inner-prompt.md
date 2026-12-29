@@ -3,6 +3,9 @@ name: inner-prompt
 description: Template for the Ralph Loop prompt that crochet:execute uses — crochet:execute fills it with issue data at runtime
 ---
 
+<!-- ABOUTME: Template for the per-issue TDD prompt that crochet:execute fills and hands to a worker. -->
+<!-- ABOUTME: Its variables come from the issue; its gate is /simplify and the issue's acceptance criteria. -->
+
 # Inner Loop Prompt Template
 
 `crochet:execute` fills this template with data from the current issue.

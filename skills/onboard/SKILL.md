@@ -3,6 +3,9 @@ name: onboard
 description: Automates the onboard procedure. Runs the full git-zhi adoption walkthrough and gets human approval at each decision point
 ---
 
+<!-- ABOUTME: Runs the git-zhi adoption walkthrough on a repository, with approval at each decision. -->
+<!-- ABOUTME: procedure.md beside this file gives the commands and the rollback for each step. -->
+
 ## Prerequisites
 
 Before you continue, run `which git-zhi` to make sure that `git-zhi` is available. If it is not found, run `crochet:install` to set it up.
@@ -25,11 +28,13 @@ Execute the steps in order. At each step, do this sequence:
 4. Verify the result.
 5. Report the result.
 
+`procedure.md`, next to this file, gives the full commands for each step. This file gives the decisions and the order.
+
 ### Step 1: Assess Current State
 
 Check what exists:
 - `ls docs/` — documentation structure?
-- `ls .git/refs/zhi/` — existing zhi state?
+- `git zhi issue list --all --format json` — existing zhi state? (`[]` means none)
 - `git log --oneline -5` — active repository?
 - `cat CONTRIBUTING.md 2>/dev/null` — existing contributor docs?
 - `cat CLAUDE.md 2>/dev/null` — existing agent config?
@@ -58,7 +63,7 @@ were never true of it.
    nothing about what a collaborator will get.
 
 **Verify:** `git zhi docs check` passes, from a fresh clone rather than only here.
-**Rollback:** `git checkout -- docs/ CONTRIBUTING.md` to revert.
+**Rollback:** after the scaffold commit, run `git revert <scaffold-commit>`. Before that commit, follow the rollback in `procedure.md` Step 2.
 
 ### Step 3: Bootstrap History
 
@@ -71,7 +76,7 @@ This is the key step. It converts the existing git history into zhi issues.
 5. Execute: `git zhi historian --title-match "<prefix>*" --label <team>`
 
 **Verify:** `git zhi historian status` shows expected coverage.
-**Rollback:** Delete refs under `refs/zhi/_/issues/` to start over.
+**Rollback:** purge only the issues that the historian created, as `procedure.md` Step 3 shows. Issues made by hand stay.
 
 ### Step 4: Check Coverage
 
@@ -88,7 +93,7 @@ If the team uses an external tracker, do these steps:
 
 1. Ask: "What tracker do you use? (Jira, GitLab, Linear, or none)"
 2. For Jira, collect the URL, email, and token.
-3. Configure: `git config zhi.sync.jira.url/email/token`
+3. Configure: run `git config zhi.sync.jira.url <url>`, `git config zhi.sync.jira.email <email>`, and `git config zhi.sync.jira.token <token>`.
 4. Preview: `git zhi jira sync --dry-run`
 5. Ask: "Does this look right? Enable sync?"
 

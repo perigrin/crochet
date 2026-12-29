@@ -3,6 +3,9 @@ name: onboard-procedure
 description: Procedure that a human can execute to adopt git-zhi. A step-by-step walkthrough from a blank repo to a working chain
 ---
 
+<!-- ABOUTME: The git-zhi adoption procedure that a person can run by hand, step by step. -->
+<!-- ABOUTME: crochet:onboard automates it; each step has a verify and a rollback. -->
+
 # git-zhi Onboard Procedure
 
 This is a step-by-step procedure to adopt git-zhi in an existing repository. Every step works from the terminal without Crochet. The `crochet:onboard` skill automates this sequence.
@@ -16,12 +19,19 @@ This is a step-by-step procedure to adopt git-zhi in an existing repository. Eve
 
 ```bash
 ls docs/                           # existing documentation?
-ls .git/refs/zhi/ 2>/dev/null      # existing zhi state?
+git zhi issue list --all --format json   # existing zhi state? [] means none
 git log --oneline -5               # active repository?
 cat CONTRIBUTING.md 2>/dev/null    # contributor docs?
 ```
 
-**Decision point:** If `refs/zhi/` already exists, someone onboarded this repo before. Ask whether to continue (extend) or to start fresh (delete the refs first).
+**Decision point:** If the list is not `[]`, someone onboarded this repo before. Ask whether to continue (extend) or to start fresh.
+
+**Warning:** To start fresh deletes every issue in the chain, including issues made by hand. Do it only when the user says so. Purge each issue through the CLI:
+
+```bash
+git zhi issue list --all --format json | jq -r '.[].id' |
+  while read -r id; do git zhi issue edit "$id" --purge --yes; done
+```
 
 ## Step 2: Scaffold Documentation
 
@@ -54,10 +64,19 @@ git zhi docs check
 # Expected: exit code 0, no structural issues
 ```
 
-**Rollback:**
+**Rollback:** the command depends on whether the scaffold is committed.
+
 ```bash
-git checkout -- docs/ CONTRIBUTING.md
+# After the scaffold commit:
+git revert <scaffold-commit>
+
+# Before it: see what docs init changed
+git status --short docs/ CONTRIBUTING.md
+git restore <path>          # for each path marked M: docs init changed a tracked file
+git clean -n docs/ CONTRIBUTING.md   # lists the paths marked ??: files that docs init added
 ```
+
+`git restore` takes only tracked paths, so give it only the paths marked `M`. `git clean -n` only lists files. Read the list, because it also shows untracked files that you made. Then remove the scaffold's files with `git clean -f <path>`.
 
 ## Step 3: Bootstrap History
 
@@ -88,10 +107,13 @@ git zhi historian status
 # Expected: >80% coverage with ticket prefixes, 40-70% without
 ```
 
-**Rollback:** Delete all the refs that the historian created:
+**Rollback:** purge only the issues that the historian created. The historian sets `source` on each issue to `single-commit`, `cluster`, `ticket-ref` or `tracker-match`. Issues made by hand have no `source`, so they stay.
+
 ```bash
-# WARNING: destructive — removes all imported issues
-git for-each-ref --format='%(refname)' refs/zhi/_/issues/ | xargs -n1 git update-ref -d
+# WARNING: destructive — permanently deletes the imported issues
+git zhi issue list --all --format json |
+  jq -r '.[] | select(.source == "single-commit" or .source == "cluster" or .source == "ticket-ref" or .source == "tracker-match") | .id' |
+  while read -r id; do git zhi issue edit "$id" --purge --yes; done
 ```
 
 ## Step 4: Triage Unmapped Commits (Optional)

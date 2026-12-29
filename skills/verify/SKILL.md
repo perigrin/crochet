@@ -19,9 +19,9 @@ Verify runs four checks in order. It collects the findings for a final report.
 
 ### 1. Report Template Validity
 
-Find the report templates in `.claude/crochet/templates/`. For each template file that you find:
+Find the report templates where `crochet:report` finds them: `docs/reports/*.md` in the current repo, and `~/.config/zhi/reports/*.md` for personal templates. `crochet:report` defines the template format, so this check follows it. For each template file that you find:
 
-- Parse the frontmatter. Confirm that the required keys are present (at minimum: `title`).
+- Parse the frontmatter. Confirm that the required keys are present (at minimum: `name`).
 - Confirm that the template body is not empty.
 - If a template does not parse or a required key is missing, report it as invalid.
 
@@ -38,9 +38,9 @@ Check these commands at a minimum:
 
 ### 3. Data Command Execution
 
-For each report template that defines a `data` section, extract the data command and run it. Capture the exit code and the output. Report each data command that exits non-zero or produces no output.
+For each report template whose frontmatter has a `data:` list, run each command in the list. Capture the exit code and the output. Report each data command that exits non-zero or produces no output.
 
-If a template has no `data` section, skip it for this check.
+If a template has no `data:` list, skip it for this check.
 
 ### 4. Template Structural Completeness
 

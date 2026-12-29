@@ -1,8 +1,11 @@
 ---
 name: pushback
-description: Plan quality validation for issue chains. Before chain-review completes, it finds sizing problems, missing QA tasks, dependency cycles, critical chain issues, untestable acceptance criteria, and ACs whose commands git-zhi-verify cannot execute
+description: Plan quality validation for issue chains. Before chain-review completes, it finds sizing problems, missing QA tasks, dependency cycles, critical chain issues, untestable acceptance criteria, and ACs whose commands git zhi verify cannot execute
 user-invocable: false
 ---
+
+<!-- ABOUTME: Plan-quality lens for crochet:chain-review: sizing, dependencies and criterion executability. -->
+<!-- ABOUTME: Internal skill; checks that each criterion is a command git zhi verify can run. -->
 
 ## Prerequisites
 
@@ -61,9 +64,9 @@ Acceptance criteria must be concrete enough to write a test against. Vague crite
 
 ### 6. AC command executability
 
-Testability (check 5) is about whether an AC is *conceptually* checkable. This check is about whether `git-zhi-verify` can *actually execute* the command. The reason is that `milestone edit --state complete` runs the verify gate. An AC whose command is not runnable blocks completion with a false "regression".
+Testability (check 5) is about whether an AC is *conceptually* checkable. This check is about whether `git zhi verify` can *actually execute* the command. The reason is that `milestone edit --state complete` runs the verify gate. An AC whose command is not runnable blocks completion with a false "regression".
 
-`git-zhi-verify` extracts and runs exactly the command inside the LAST paren-wrapped backtick span: `` - [ ] <desc> (`<command>`) ``. It does this on each checkbox line under `## Acceptance Criteria` (and its `### Positive Scenarios` / `### Negative Scenarios` subsections). **Parenthesization is the only marker.** The extractor treats a bare backtick span with no surrounding parens (`` `code fragment` ``) as prose and ignores it. It runs a paren-wrapped span verbatim via `sh -c`.
+`git zhi verify` extracts and runs exactly the command inside the LAST paren-wrapped backtick span: `` - [ ] <desc> (`<command>`) ``. It does this on each checkbox line under `## Acceptance Criteria` (and its `### Positive Scenarios` / `### Negative Scenarios` subsections). **Parenthesization is the only marker.** The extractor treats a bare backtick span with no surrounding parens (`` `code fragment` ``) as prose and ignores it. It runs a paren-wrapped span verbatim via `sh -c`.
 
 Because the extractor takes the last span, a criterion can mention parenthesised code in its description and still be verified by the command at the end. Before git-zhi 0.7.0, the extractor took the first span, so such a criterion ran its own description.
 
@@ -78,7 +81,7 @@ Flag these problems, per issue:
 - **No extractable command.** The issue has zero paren-wrapped AC commands. It cannot be verified, and `--state complete` will mark it unverifiable.
 - **Non-runnable paren-wrapped span.** A `(`...`)` command is not a real shell command line. It is an un-substituted placeholder (`` (`t/<name>.t`) ``, `` (`<verification command>`) ``), a bare word (`` (`gate`) ``), or a language/code fragment (`` (`if ($c) {...}`) ``, `` (`sub foo { }`) ``). These fail as invalid shell and become false "regressions".
 - **Code fragment wrongly paren-wrapped.** A Negative Scenario has its *subject* code written as `` (`<perl fragment>`) `` instead of in bare backticks. The subject is a description, not a command. Only the verification command of the SCENARIO goes in parens. Put the fragment in bare backticks, and paren-wrap only the runnable check.
-- **Multiple commands on one line.** `git-zhi-verify` runs only the LAST paren-wrapped span per checkbox and silently drops the others. Flag AC lines with two or more `(`...`)` spans. Split them across lines.
+- **Multiple commands on one line.** `git zhi verify` runs only the LAST paren-wrapped span per checkbox and silently drops the others. Flag AC lines with two or more `(`...`)` spans. Split them across lines.
 
 The fix for a flagged AC is to paren-wrap exactly one runnable shell command, for example a `prove`/`perl`/`go test`/`git` invocation with real paths, runnable from the repo root. The fix also demotes every code fragment or placeholder to a bare backtick, which the extractor ignores.
 
