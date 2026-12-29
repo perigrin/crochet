@@ -5,27 +5,27 @@ description: Assisted ticket import from external trackers — reads ticket data
 
 ## Prerequisites
 
-Before proceeding, verify that `git-zhi` is available by running `which git-zhi`. If not found, run `crochet:install` to set it up.
+Before you continue, run `which git-zhi` to verify that `git-zhi` is available. If it is not found, run `crochet:install` to set it up.
 
 # crochet:import
 
-Reads an external ticket (via the sync plugin's stdout format) and proposes chain placement with dependencies, urgency, and labels. Presents the enriched issue for user review before creation.
+This skill reads an external ticket, in the stdout format of the sync plugin. It proposes chain placement with dependencies, urgency, and labels. It presents the enriched issue for the user to review before creation.
 
 ## Trigger
 
-User wants to import a ticket into the chain: "import LOPS-142" or "add this Jira ticket."
+The user wants to import a ticket into the chain: "import LOPS-142" or "add this Jira ticket."
 
 ## Process
 
 ### Step 1: Fetch Ticket Data
 
-Run the appropriate sync plugin to get the ticket as zhi YAML:
+Run the applicable sync plugin to get the ticket as zhi YAML:
 
 ```bash
 git zhi jira LOPS-142
 ```
 
-This emits issue YAML to stdout. Parse it to get the raw ticket data (title, description, priority, assignee).
+This command writes the issue YAML to stdout. Parse it to get the raw ticket data (title, description, priority, assignee).
 
 ### Step 2: Analyze Chain State
 
@@ -39,16 +39,16 @@ For each existing issue, note its `context.paths` and current state.
 
 ### Step 3: Propose Chain Placement
 
-Based on the ticket's content and the existing chain:
+Base the proposal on the content of the ticket and the existing chain:
 
-- **Dependencies:** Compare the ticket's likely file paths (inferred from description keywords and any explicit file references) against existing issues' `context.paths`. Issues with overlapping paths are dependency candidates. Present them ranked by overlap strength.
-- **Urgency:** Map from tracker priority. Jira "Critical"/"High" → `high`, "Medium" → `normal`, "Low" → `low`.
-- **Label:** Suggest from tracker project prefix (e.g., Jira project "LOPS" → label "LOPS").
-- **Context paths:** Infer from description, or ask the user.
+- **Dependencies:** Infer the likely file paths of the ticket from description keywords and any explicit file references. Compare them with the `context.paths` of existing issues. Issues with paths that overlap are dependency candidates. Present them ranked by strength of overlap.
+- **Urgency:** Map it from the tracker priority. Jira "Critical"/"High" → `high`, "Medium" → `normal`, "Low" → `low`.
+- **Label:** Suggest one from the tracker project prefix (e.g., Jira project "LOPS" → label "LOPS").
+- **Context paths:** Infer them from the description, or ask the user.
 
 ### Step 4: Present for Review
 
-Show the enriched issue YAML with proposed values highlighted:
+Show the enriched issue YAML with the proposed values highlighted:
 
 ```
 Proposed issue from LOPS-142:
@@ -68,24 +68,25 @@ Proposed issue from LOPS-142:
 
 ### Step 5: Create Issue
 
-On acceptance, create the issue with a positional title and `--body` (the body
-holds everything below the `---` frontmatter; `title` and `milestone` become the
-positional title and `--milestone` flag). `issue add` requires a title and has no
-working stdin/batch form, so create one issue per invocation:
+When the user accepts, create the issue with a positional title and `--body`. The
+body holds everything below the `---` frontmatter. `title` and `milestone` become
+the positional title and the `--milestone` flag. `issue add` requires a title and
+has no working stdin/batch form, so create one issue for each invocation:
 
 ```bash
 git zhi issue add "<title>" --milestone "<milestone>" --body "<body>"
 ```
 
-Capture the new issue's id from the output, then wire any inferred dependencies
-post-creation with `git zhi issue edit <id> --block <other-id>`, where `<id>`
-blocks `<other-id>`. The add-time `--after`/`--before` flags work too.
+Capture the id of the new issue from the output. After creation, wire any inferred
+dependencies with `git zhi issue edit <id> --block <other-id>`, where `<id>` blocks
+`<other-id>`. The add-time `--after`/`--before` flags work too.
 
-If the user chose edit, let them modify the title/body before creating the issue.
+If the user chose edit, let the user modify the title and body before you create
+the issue.
 
 ## Key Constraints
 
 - The import skill is opt-in. The sync plugin works without it.
-- Every proposed value must explain its reasoning (mapped from X, inferred from Y, overlaps with Z).
-- The user has final say on every field. The skill proposes; the human decides.
-- If dependency inference is uncertain, present candidates ranked by confidence rather than silently wiring dependencies.
+- For every proposed value, explain the reason for it (mapped from X, inferred from Y, overlaps with Z).
+- The user has the final say on every field. The skill proposes and the human decides.
+- If dependency inference is uncertain, present the candidates ranked by confidence. Do not wire dependencies silently.

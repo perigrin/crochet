@@ -3,17 +3,16 @@ name: review
 description: Pipeline gate between execute and postmortem — runs coverage and code-quality lenses over the unit of delivery's diff, to a bounded fixed point
 ---
 
-<!-- ABOUTME: Pipeline gate skill invoked between crochet:execute and crochet:postmortem. -->
+<!-- ABOUTME: Pipeline gate skill that runs between crochet:execute and crochet:postmortem. -->
 <!-- ABOUTME: Reviews the milestone's branch diff against the decision that authorised it. -->
 
 ## Prerequisites
 
-Run `crochet:preflight` as the first step. It checks git-zhi availability and
-returns the capabilities map used for conditional dispatch below.
+Run `crochet:preflight` as the first step. It checks that git-zhi is available. It returns the capabilities map, which the conditional dispatch below uses.
 
 # crochet:review
 
-Pipeline gate that runs after `crochet:execute` finishes and before
+This pipeline gate runs after `crochet:execute` finishes and before
 `crochet:postmortem`. It reviews the **unit of delivery** against the decision
 that authorised it.
 
@@ -21,10 +20,10 @@ that authorised it.
 crochet:execute → crochet:review → crochet:postmortem
 ```
 
-Nothing else does this. PAAD review runs inside execute, per issue — the unit of
-work. The milestone's diff is never looked at as a whole, and "did the checks
-pass" is a different question from "did we build what the decision said, and is
-the result sound".
+Nothing else does this. PAAD review runs inside execute, for each issue, which is
+the unit of work. Nothing else looks at the milestone's diff as a whole. "Did the
+checks pass" is one question. "Did we build what the decision said, and is the
+result sound" is a different question.
 
 ## Invocation
 
@@ -34,11 +33,11 @@ crochet:review <milestone>
 
 ## Step 0: Refuse to review nothing
 
-**Resolve the base branch; do not assume it.** Crochet is installed into other
-repositories, where the default is usually `main`. This skill hardcoded `pu` —
-crochet's own default — so everywhere else `git diff pu...HEAD` wrote
-`fatal: ambiguous argument 'pu'` to stderr and nothing to stdout, and the rule
-below read that as a branch with nothing to review.
+**Resolve the base branch. Do not assume it.** Crochet is installed into other
+repositories, where the default is usually `main`. This skill hardcoded `pu`,
+which is crochet's own default. Thus, everywhere else, `git diff pu...HEAD` wrote
+`fatal: ambiguous argument 'pu'` to stderr and nothing to stdout. The rule below
+read that as a branch with nothing to review.
 
 ```bash
 BASE=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
@@ -51,54 +50,54 @@ git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null ||
 git diff --stat "$BASE...HEAD"
 ```
 
-**Key the guard on the exit status, never on the output being empty.** An
-unresolvable ref and a branch with nothing on it produce the same blank stdout,
-and only one of them means "nothing to review". Verify the base resolves first,
-then read the diff.
+**Key the guard on the exit status, never on empty output.** An unresolvable ref
+and a branch with nothing on it give the same blank stdout. Only one of them
+means "nothing to review". First verify that the base resolves. Then read the
+diff.
 
-**If the diff is empty, stop and say so.** Do not proceed to the lenses.
+**If the diff is empty, stop and say so.** Do not continue to the lenses.
 
-This is the one guard the gate cannot do without. A base that resolves to the
-current branch gives empty output and exit 0, so without this check every
-downstream step runs normally over nothing and reports a clean pass. A review of
-the empty set and a review that examined a branch and found it sound are
-indistinguishable in the output, and the first is worthless.
-`paad:agentic-review` guards this explicitly — including the exit-status half,
-which this skill cited and then did not do.
+The gate cannot do without this one guard. A base that resolves to the current
+branch gives empty output and exit 0. Thus, without this check, each downstream
+step runs normally over nothing and reports a clean pass. In the output, a review
+of the empty set looks the same as a review that found a branch sound. The first
+review is worthless. `paad:agentic-review` guards this explicitly, which includes
+the exit-status half. This skill cited that half and then did not do it.
 
-Everywhere below, `pu...HEAD` means `$BASE...HEAD` with the base resolved here.
+Everywhere below, `pu...HEAD` means `$BASE...HEAD` with the base that you resolve
+here.
 
-**If no milestone was named**, resolve the active one the way `crochet:execute`
-does — `git zhi milestone list --format json`, taking the milestone whose state
-is not completed. Stop only if that is *ambiguous*; reviewing a delivery
-requires knowing which delivery, but the name is usually derivable rather than
-missing, and an empty result is the finished-pull-request path below rather than
-a reason to halt.
+**If no milestone was named**, resolve the active one as `crochet:execute` does.
+Run `git zhi milestone list --format json`. Take the milestone whose state is not
+completed. Stop only if that result is *ambiguous*. A review of a delivery must
+know which delivery it is. But you can usually derive the name, so it is not
+missing. An empty result is the finished-pull-request path below, not a reason to
+stop.
 
-A defect found in a sibling file is reported, not halted on: halting would
-leave the only entry point to a mandatory gate unable to run unattended.
+If you find a defect in a sibling file, report it. Do not stop for it. A stop
+would leave the only entry point to a mandatory gate unable to run unattended.
 
-**If preflight reported that there is no chain**, believe it — and then keep
-going, because that is the entry path this gate exists for rather than a reason
-to refuse.
+**If preflight reported that there is no chain**, believe it. Then continue,
+because this gate exists for that entry path. It is not a reason to refuse.
 
 `docs/decisions/0003-acceptance-by-refinement.md` settles it: code arrives fully
-formed, "entry is at review", and "a chain is not backfilled". So the absence of
-a chain is the normal state on this path, not a fault. Stopping here would make
-the one mandatory gate that a finished pull request enters at a gate it could
-never run.
+formed, "entry is at review", and "a chain is not backfilled". Thus, on this path,
+the absence of a chain is the normal state, not a fault. A finished pull request
+enters at this mandatory gate. A stop here would mean that the gate could never
+run for it.
 
-The subject is derivable without a chain: `$BASE...HEAD` is the branch diff and
-needs no milestone. What a chain would have supplied is the minute's
-destination, and `crochet:discernment` requires one, since a gate that leaves no
-trace cannot be a precondition for anything. So on this path **write the minute
-to `docs/assessments/<branch>.md`** rather than into a milestone body. The
-assessment is backfilled on this path anyway, and the two belong in one place.
+You can derive the subject without a chain. `$BASE...HEAD` is the branch diff, and
+it needs no milestone. A chain would have supplied the destination of the minute.
+`crochet:discernment` requires a destination, because a gate that leaves no trace
+cannot be a precondition for anything. Thus, on this path, **write the minute to
+`docs/assessments/<branch>.md`**, not into a milestone body. On this path the
+assessment is backfilled in any case, and the two belong in one place.
 
-Stop only when the chain's state is *contradictory* — a milestone named on the
-command line that does not exist, or several active ones — because then it is
-unclear which delivery is being reviewed. Nothing to review is a different
-condition, and Step 0's base-resolution guard above already catches it.
+Stop only when the state of the chain is *contradictory*. That means the command
+line names a milestone that does not exist, or several milestones are active. In
+those cases it is not clear which delivery is under review. "Nothing to review" is
+a different condition. The base-resolution guard in Step 0 above already catches
+it.
 
 ## Step 1: The subject is the branch diff
 
@@ -106,45 +105,45 @@ condition, and Step 0's base-resolution guard above already catches it.
 git diff pu...HEAD
 ```
 
-A milestone is a unit of delivery, a unit of delivery is a pull request, and a
-pull request's diff is its branch diff. It is what a reviewer looks at, and it
-includes every commit on the branch whether or not anything recorded it.
+A milestone is a unit of delivery. A unit of delivery is a pull request. The diff
+of a pull request is its branch diff. A reviewer looks at that diff. It includes
+each commit on the branch, whether or not anything recorded the commit.
 
-git-zhi carries a narrower signal — each issue's `sessions[]` records
-`start_sha`, `end_sha` and a commit count — but that is a range per execution
-session rather than a diff per delivery, and it attributes only what ran through
-execute's dispatch. Collecting commits by `Implements:` trailer is worse still:
-it inherits the trailer's soft spot and misses exactly the untrailered commits
-most worth catching.
+git-zhi carries a narrower signal: the `sessions[]` of each issue records
+`start_sha`, `end_sha` and a commit count. But that is a range for each execution
+session, not a diff for each delivery. It also attributes only what ran through
+the dispatch of execute. A collection of commits by `Implements:` trailer is worse
+still. It inherits the soft spot of the trailer. It misses the untrailered
+commits, which are the ones most worth a catch.
 
 ## Step 2: The lenses
 
-Both are ordinary skills, reached by the usual conditional pattern.
+The two lenses are ordinary skills. Use the usual conditional pattern to reach
+them.
 
 **Coverage — does the diff cover the decision?**
 
-Find the decision from the **commits'** `Implements:` trailers — a milestone has
-no trailers, only a free-markdown body, and an earlier draft of this skill said
-otherwise:
+Find the decision from the `Implements:` trailers of the **commits**. A milestone
+has no trailers, only a free-markdown body. An earlier draft of this skill said
+otherwise.
 
 ```bash
 git log pu..HEAD --format='%(trailers:key=Implements,valueonly)' | tr -d ' ' | sort -u
 ```
 
-If that yields nothing, the delivery cites no decision and that is itself a
-finding. Then read the decision and check its
-acceptance criteria against what was built. Criteria live on the milestone once
-refinement carries them across; on a milestone refined before that, read them
-from the decision document directly.
+If that command gives nothing, the delivery cites no decision, and that is itself
+a finding. Then read the decision. Check its acceptance criteria against what was
+built. When refinement carries the criteria across, they live on the milestone. On
+a milestone refined before that, read them directly from the decision document.
 
-**Then read the live documents against the diff.** Doc-first is a rule 0001
-wrote and no gate has ever enforced. This is where it is enforced.
+**Then read the live documents against the diff.** 0001 wrote the doc-first rule,
+and no gate has ever enforced it. This step is where it is enforced.
 
 **A document is live when `CLAUDE.md` imports it, and `CLAUDE.md` is itself in
-the set.** Naming the door explicitly matters, because it is excluded on every
-other axis: it imports nothing of itself, carries no `covers:`, and sits outside
-`docs/` where `docs health` cannot see it. It is also the one live document in
-this repository with recorded drift, so a lens that could not read it would miss
+the set.** It is important to name this door explicitly, because each other test
+excludes it. It imports nothing of itself and carries no `covers:`. It is outside
+`docs/`, where `docs health` cannot see it. It is also the one live document in
+this repository with recorded drift. Thus a lens that could not read it would miss
 the only failure of doc-first on record.
 
 ```bash
@@ -153,145 +152,145 @@ sed -n 's/^@//p' CLAUDE.md
 
 For each of those documents whose `covers:` paths the diff touches,
 **read the document against the diff**. Read `CLAUDE.md` on every diff, with no
-`covers:` trigger: it is the door to the others rather than a fourth document,
-and it gains no frontmatter to trigger on.
+`covers:` trigger. It is the door to the others, not a fourth document, and it
+gets no frontmatter to trigger on.
 
-**A finding requires one of two things.** Either the diff **falsifies a claim**
-the document makes, or it completes work the document **describes as pending**.
-An enumeration the change renders incomplete is a falsified claim — a list of
-four things in a document, where the branch adds a fifth, is false even though
-every word of it still reads true.
+**A finding requires one of two things.** The diff **falsifies a claim** that the
+document makes. Or the diff completes work that the document **describes as
+pending**. An enumeration that the change makes incomplete is a falsified claim.
+For example, a document lists four things and the branch adds a fifth. The list is
+then false, although each word of it still reads true.
 
-**The quiet case is the common case and is not a finding.** Every live document
-covers `skills`, so this fires on nearly every branch and will usually find
-nothing. A diff under a covered path that the document never claimed anything
-about is **not a finding**. Say that in the minute when it happens. A trigger
-that fires on everything gets ignored exactly as one that fires on nothing does,
-and the way it stops being ignored is that its quiet outcome is recorded rather
-than omitted.
+**The quiet case is the common case and is not a finding.** Each live document
+covers `skills`, so this check fires on nearly every branch and usually finds
+nothing. The diff can touch a covered path where the document claimed nothing.
+That is **not a finding**. When this occurs, say so in the minute. People ignore a
+trigger that fires on everything, as they ignore one that fires on nothing. A
+record of the quiet outcome, instead of an omission, stops that.
 
-**This does not climb the enforcement ladder.** A step in a skill file is
-instructions an agent follows, which is the same rung as the prose statements of
-doc-first it backs. 0001 concedes that a mechanical check is unavailable for
-this rule, and nothing here makes one available. What changes is who holds the
-obligation and when: it moves from every author remembering, to one gate asking.
+**This does not climb the enforcement ladder.** A step in a skill file is an
+instruction that an agent follows. That is the same rung as the prose statements
+of doc-first that it backs. 0001 concedes that no mechanical check is available
+for this rule, and nothing here makes one available. What changes is who holds the
+obligation, and when. The obligation moves from each author who must remember it
+to one gate that asks.
 
 **Quality — is the code sound?**
 
-**Availability is not the only question — a lens can be present and still not
-run.** These arms were keyed on availability alone, and the case that actually
-happens matched neither: `paad:agentic-review` is installed, refuses a session
-carrying substantive history, and Steps 0 and 1 guarantee this session has some.
-A gate can then complete having run no quality lens at all while reporting a
-pass — the review of the empty set that Step 0 exists to prevent, one level up
-in the same file.
+**Availability is not the only question. A lens can be present and still not
+run.** These arms were keyed only on availability, and the case that actually
+occurs matched neither arm. `paad:agentic-review` is installed, but it refuses a
+session with substantive history. Steps 0 and 1 make sure that this session has
+some history. A gate can then complete with no quality lens run at all, and still
+report a pass. That is the review of the empty set that Step 0 prevents, one level
+up in the same file.
 
-So each lens has three outcomes, and the minute names which one occurred.
+Thus each lens has three outcomes, and the minute names which one occurred.
 
 **If `paad:agentic-review` is available:**
-  Dispatch it to a fresh session on `opus` — not this one, which it will refuse.
+  Dispatch it to a fresh session on `opus`. Do not use this session, which it will refuse.
 **If it is available and declines, or its specialists do not return:**
-  Load its taxonomy and run its lenses yourself, **sequentially**, one at a time.
-  Record the result as inline rather than dispatched. This is a legal outcome
-  and a weaker one; on this repository's own branch it is also the only one that
-  ever produced findings.
+  Load its taxonomy. Run its lenses yourself, **sequentially**, one at a time.
+  Record the result as inline, not dispatched. This is a legal outcome
+  and a weaker one. On this repository's own branch it is also the only outcome
+  that ever produced findings.
 **If it is absent:**
-  Read the diff for debt, security and coverage gaps inline, and say so.
+  Read the diff inline for debt, security and coverage gaps, and say so.
 
 **If `ponytail:ponytail-review` is available:**
-  Dispatch it on `opus` — over-engineering is the lens it exists for.
+  Dispatch it on `opus`. It exists for the over-engineering lens.
 **If it declines or does not return:**
   Apply it inline and label it inline.
 **If it is absent:**
   Skip it and say so in the minute.
 
-**A lens that declined is a gap in the review, not a pass.** Saying which of the
-three happened, for each lens, is the difference between one lens looking and
-two.
+**A lens that declined is a gap in the review, not a pass.** For each lens, say
+which of the three outcomes occurred. That is the difference between one lens that
+looks and two.
 
 ## Step 3: Run to a bounded fixed point
 
-**Delegate the convergence to `crochet:discernment`**, passing the branch diff as
-the subject, the lenses above as participants, and the milestone body as where
-the minute goes.
+**Delegate the convergence to `crochet:discernment`.** Pass the branch diff as the
+subject. Pass the lenses above as participants. Pass the milestone body as the
+destination of the minute.
 
-No capability check: it ships in this plugin, so within any one release it is
-either present with this skill or absent with it. The conditional pattern above
-is for `paad:` and `ponytail:`, which vary independently.
+Do no capability check. It ships in this plugin, so within one release it is
+present with this skill or absent with it. The conditional pattern above is for
+`paad:` and `ponytail:`, which vary independently.
 
-**Across releases that is not true**, and a walkthrough hit it: `discernment`
-exists in the checkout and in neither installed cache, so an agent running the
-installed plugin while this file is newer finds the delegation unresolvable.
-That is the cache-versus-checkout hazard `docs/contributing/development-workflow.md`
-names, and the fix is the release discipline there — bump the plugin version and
-the marketplace's, then confirm what you actually got — not a capability check
-that cannot pass.
+**Across releases that is not true**, and a walkthrough showed it. `discernment`
+exists in the checkout and in neither installed cache. Thus an agent that runs the
+installed plugin, while this file is newer, cannot resolve the delegation. That is
+the cache-versus-checkout hazard that
+`docs/contributing/development-workflow.md` names. The fix is the release
+discipline there, not a capability check that cannot pass. That discipline bumps
+the plugin version and the version in the marketplace, and then confirms what
+was actually installed.
 
-A single pass reports what one look caught; a fixed point reports that no
-further blocking finding is visible. **`crochet:discernment` owns the bound** — do not restate it
-here, because restating a callee's parameter is how it drifts.
+A single pass reports what one look caught. A fixed point reports that no further
+blocking finding is visible. **`crochet:discernment` owns the bound.** Do not
+restate it here, because a restated parameter of a callee drifts.
 
 ## Step 4: Verify the milestone's acceptance criteria
 
-The decision's criteria are the milestone's. Run them and record which pass.
+The criteria of the decision are the criteria of the milestone. Run them and
+record which ones pass.
 
 **`git zhi verify <milestone>` runs the milestone body's criteria itself.** They
-appear in their own `Milestone Acceptance Criteria:` section above the issue
-rows, so run it rather than extracting by hand. `--dry-run` lists what would run,
-across every issue regardless of state.
+appear in their own `Milestone Acceptance Criteria:` section above the issue rows.
+Thus run the command. Do not extract the criteria by hand. `--dry-run` lists what
+would run, across every issue, whatever its state.
 
-`crochet:preflight` reports the installed version against the declared floor.
-It warns rather than blocking, so a reviewer on an older binary is told and is
-not stopped — read the warning before trusting what `verify` extracted.
+`crochet:preflight` reports the installed version against the declared floor. It
+warns and does not block. Thus a reviewer on an older binary gets a warning and is
+not stopped. Read the warning before you trust what `verify` extracted.
 
 **The body's heading must be exactly `## Acceptance Criteria`.** The extractor
-uses the same parser as an issue body, so a milestone headed
-`## Milestone Acceptance Criteria` yields nothing — no rows, no warning, and
-`verify` reporting that it extracted nothing. The trap is that the *output*
-header reads `Milestone Acceptance Criteria:`, so the wrong guess is the natural
-one.
+uses the same parser as for an issue body. Thus a milestone headed
+`## Milestone Acceptance Criteria` gives nothing: no rows, no warning, and
+`verify` reports that it extracted nothing. The trap is that the *output* header
+reads `Milestone Acceptance Criteria:`, so the wrong guess is the natural one.
 
-**Confirm it ran rather than that it exited 0.** A milestone body carrying no
-paren-wrapped command yields nothing to run, and a `verify` that extracted
-nothing is not a milestone whose criteria passed. Read the count. `rfc-0003`'s
-own body has no such section, so this step finds nothing at the milestone level
-on the very milestone that introduced it.
+**Confirm that it ran, not only that it exited 0.** A milestone body with no
+paren-wrapped command gives nothing to run. A `verify` that extracted nothing is not
+evidence that the criteria of the milestone passed. Read the count. The body of `rfc-0003` has
+no such section. Thus, on the very milestone that introduced this step, the step
+finds nothing at the milestone level.
 
 ## Step 5: Record the outcome
 
-Write a checklist entry into the milestone body carrying **when the gate was
-satisfied, by whom, and whether it was backfilled** — the three fields a derived
-signal cannot supply. A trailer shows that execute ran; it cannot show that
-review backfilled rather than ran in place.
+Write a checklist entry into the milestone body. It carries **when the gate was
+satisfied, by whom, and whether it was backfilled**. A derived signal cannot
+supply these three fields. A trailer shows that execute ran. It cannot show
+whether review backfilled or ran in place.
 
 **Write `state: accepted` into the decision when this gate backfilled the
-assessment.** On the finished-pull-request path no chain is built and refinement
-never runs, so nothing else records the acceptance — and `xt/run.sh` would then
-report the decision's `Implements:` commits as a skipped gate, firing on a path
-the protocol calls legal.
+assessment.** On the finished-pull-request path, no chain is built and refinement
+never runs, so nothing else records the acceptance. `xt/run.sh` would then report
+the `Implements:` commits of the decision as a skipped gate. It would fire on a
+path that the protocol calls legal.
 
-Where a checklist entry disagrees with its derived signal — ticked but
-underivable, or derivable but unticked — that disagreement is itself a finding.
+A checklist entry can disagree with its derived signal: ticked but underivable, or
+derivable but unticked. That disagreement is itself a finding.
 
 ## Key Constraints
 
 - **User-invocable.** Text after `/crochet:review` reaches this skill as its arguments.
-- **Delegate, never reimplement.** The lenses hold the checking logic; this skill
+- **Delegate, never reimplement.** The lenses hold the checking logic. This skill
   orchestrates them.
-- **Both lenses are put every time.** One producing findings does not skip the
-  other. But a lens may *decline* — `paad:agentic-review` refuses a session with
-  substantive history, a repository with no determinable default branch, and a
-  branch that is itself the default. Record which lenses ran, which declined,
-  and on what grounds. A declined lens is a gap in the review, not a pass, and
-  saying so is the difference between one lens looking and two.
-- **Delegating and dispatching are different acts, and the difference is the
-  whole point.** Invoking a lens through the Skill tool loads its instructions
-  into *this* context — the lens is then you, wearing its taxonomy. Dispatching
-  sends the subject to an agent that has not read your reasoning. Independence
-  requires the second. Where a lens can only be delegated, say so in the minute;
-  a self-administered lens is evidence of a different and weaker kind.
-- **The reviewer is not the author.** Where the branch is the reviewer's own
-  work, dispatch the lenses to fresh subagents rather than reading the diff
-  inline — the composition rule in
-  `docs/decisions/0003-acceptance-by-refinement.md` applies to this gate as much
-  as to assessment.
+- **Put both lenses every time.** When one lens produces findings, do not skip the
+  other. But a lens may *decline*. `paad:agentic-review` refuses a session with
+  substantive history, and a repository with no determinable default branch. It
+  also refuses a branch that is itself the default. Record which lenses ran, which
+  declined, and on what grounds. A declined lens is a gap in the review, not a
+  pass. To say so is the difference between one lens that looks and two.
+- **To delegate and to dispatch are different acts, and the difference is the
+  whole point.** A lens invoked through the Skill tool loads its instructions into
+  *this* context. The lens is then you, with its taxonomy. A dispatch sends the
+  subject to an agent that has not read your reasoning. Independence requires the
+  dispatch. Where you can only delegate a lens, say so in the minute. A
+  self-administered lens is evidence of a different and weaker kind.
+- **The reviewer is not the author.** Where the branch is the reviewer's own work,
+  dispatch the lenses to fresh subagents. Do not read the diff inline. The
+  composition rule in `docs/decisions/0003-acceptance-by-refinement.md` applies to
+  this gate as much as to assessment.

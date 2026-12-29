@@ -1,38 +1,38 @@
 ---
 name: import-github
-description: Import GitHub Issues into git-zhi — fetches issues and native dependencies via gh CLI, maps fields, presents for review, creates issues with two-pass dependency wiring
+description: Import GitHub Issues into git-zhi. Fetches issues and native dependencies with the gh CLI, maps fields, presents them for review, and creates issues with two-pass dependency wiring
 ---
 
 ## Prerequisites
 
-Before proceeding:
-1. Verify `git-zhi` is available: `which git-zhi`. If not found, run `crochet:install`.
-2. Verify `gh` CLI is available: `which gh`. If not found, report: "gh CLI not found — install from https://cli.github.com"
-3. Verify `gh` is authenticated: `gh auth status`. If it fails, report: "gh auth status failed — run 'gh auth login' first"
+Before you continue, do these steps:
+1. Make sure that `git-zhi` is available: `which git-zhi`. If it is not found, run `crochet:install`.
+2. Make sure that the `gh` CLI is available: `which gh`. If it is not found, report: "gh CLI not found — install from https://cli.github.com"
+3. Make sure that `gh` is authenticated: `gh auth status`. If this command fails, report: "gh auth status failed — run 'gh auth login' first"
 
 # crochet:import --source github
 
-Imports GitHub Issues (with milestones, labels, assignees, and native
-dependency relationships) into git-zhi. Uses `gh` CLI for all GitHub
-interaction — no Go code or direct API calls.
+This skill imports GitHub Issues into git-zhi, with milestones, labels,
+assignees, and native dependency relationships. It uses the `gh` CLI for all
+GitHub interaction, with no Go code or direct API calls.
 
 ## Trigger
 
-User says "import from GitHub," "import GitHub issues," "import GitHub
+The user says "import from GitHub," "import GitHub issues," or "import GitHub
 milestone," or runs `crochet:import --source github`.
 
 ## Process
 
 ### Step 1: Identify Source
 
-Ask the user for the import scope. Accept one of:
+Ask the user for the import scope. Accept one of these:
 
 - A GitHub milestone name: e.g., "v2.0"
 - A GitHub label: e.g., "sprint-23"
 - Specific issue numbers: e.g., "1,2,3"
 - All open issues (no filter)
 
-Determine the repository from the current git remote:
+Find the repository from the current git remote:
 ```bash
 gh repo view --json nameWithOwner -q '.nameWithOwner'
 ```
@@ -43,19 +43,19 @@ gh repo view --json nameWithOwner -q '.nameWithOwner'
 gh issue list --milestone "<milestone>" --state all --json number,title,body,state,labels,milestone,assignees --limit 0
 ```
 
-Adjust the filter flags based on the source type from Step 1:
+Set the filter flags for the source type from Step 1:
 - `--milestone "<name>"` for milestone imports
 - `--label "<name>"` for label imports
 - No filter flags for "all open" (add `--state open`)
-- For specific issue numbers, fetch each individually:
+- For specific issue numbers, fetch each issue individually:
   `gh issue view <number> --json number,title,body,state,labels,milestone,assignees`
 
 Parse the JSON output. If the result set has more than 100 issues, warn
-the user with the count and ask for confirmation before proceeding.
+the user and give the count. Ask for confirmation before you continue.
 
 ### Step 3: Fetch Dependencies
 
-For each issue, fetch native GitHub dependency data via the REST API.
+For each issue, fetch the native GitHub dependency data through the REST API.
 The dependency endpoints require a versioned API header (GA August 2025):
 
 ```bash
@@ -66,18 +66,18 @@ gh api -H "X-GitHub-Api-Version: 2026-03-10" repos/{owner}/{repo}/issues/{number
 Build a dependency graph from the responses.
 
 **Cross-repo handling:** GitHub supports cross-repo blocking. If a
-dependency points to an issue in a different repository, skip it with a
+dependency points to an issue in a different repository, skip it. Give this
 warning: "Skipping cross-repo dependency: {owner}/{repo}#{number} — only
 intra-repo dependencies are imported."
 
-**API errors:** If the dependency endpoints return 404 (older GitHub
-Enterprise instance without dependency support), warn and continue without
-dependencies: "GitHub dependency API not available — importing issues
-without dependency data."
+**API errors:** An older GitHub Enterprise instance without dependency support
+returns 404 from the dependency endpoints. If they return 404, continue without
+dependencies. Give this warning: "GitHub dependency API not available —
+importing issues without dependency data."
 
 ### Step 4: Map Fields
 
-Apply field mappings from GitHub to zhi:
+Apply these field mappings from GitHub to zhi:
 
 | GitHub Field | Zhi Field | Mapping |
 |---|---|---|
@@ -94,7 +94,7 @@ Apply field mappings from GitHub to zhi:
 
 ### Step 5: Check Mapping File
 
-Load `.git/zhi-sync/ghi-mapping.json` if it exists:
+If `.git/zhi-sync/ghi-mapping.json` exists, load it:
 
 ```json
 {
@@ -106,16 +106,16 @@ Load `.git/zhi-sync/ghi-mapping.json` if it exists:
 }
 ```
 
-If the file exists but the `repo` field doesn't match the current
-repository, warn the user and ask whether to proceed (different repo
-import into same zhi chain).
+If the file exists but the `repo` field does not match the current
+repository, warn the user. Ask whether to proceed, because this imports a
+different repo into the same zhi chain.
 
-Skip any GitHub issue number already present in the mapping — these have
-already been imported. Count them as "already imported" in the summary.
+Skip each GitHub issue number that is already in the mapping, because it was
+imported before. Count these as "already imported" in the summary.
 
 ### Step 6: Create Milestone (if needed)
 
-If the GitHub milestone maps to a zhi milestone that doesn't exist:
+If the GitHub milestone maps to a zhi milestone that does not exist, create it:
 
 ```bash
 git zhi milestone add "<milestone name>"
@@ -149,28 +149,27 @@ Import from github.com/<owner>/<repo> milestone "<name>":
   Accept? [y]es, [e]dit, [s]kip
 ```
 
-If the user chooses **edit**, allow them to modify the proposed issues
-(remove issues, change field mappings, adjust dependencies) before
-proceeding.
+If the user chooses **edit**, let them change the proposed issues before you
+continue. They can remove issues, change field mappings, or adjust dependencies.
 
-If the user chooses **skip**, abort without changes.
+If the user chooses **skip**, stop and make no changes.
 
 ### Step 8: Create Issues (Two-Pass)
 
 **Pass 1 — Create issues:**
 
-For each accepted issue, create it via:
+Create each accepted issue with this command:
 ```bash
 git zhi issue add "<title>" --body "<body>" --milestone "<ms>"
 ```
 
-Capture the newly created zhi UUID by adding `--format json` to the
-command and reading the `id` of the array's one element, not from the text line "Created XXXXXXXX:
-<title>", whose eight characters are a short id. Record the full UUID in
-the mapping keyed by GitHub issue number.
+To get the UUID of the new zhi issue, add `--format json` to the command.
+Read the `id` of the array's one element. Do not use the text line "Created XXXXXXXX:
+<title>", because its eight characters are a short id. Record the full UUID in
+the mapping, with the GitHub issue number as the key.
 
-After creation, set additional fields that `issue add` doesn't support
-as flags:
+After you create the issue, set the additional fields that `issue add` does
+not support as flags:
 ```bash
 # Set labels
 git zhi issue edit <uuid> --label "<label>"
@@ -185,17 +184,18 @@ git zhi issue edit <uuid> --state done
 
 **Pass 2 — Wire dependencies:**
 
-For each dependency edge in the graph, look up both the source and target
-zhi UUIDs from the mapping file, then wire the edge:
+For each dependency edge in the graph, find the zhi UUIDs of the source and
+the target in the mapping file. Then, wire the edge:
 
 - GitHub `blocked_by` (issue X is blocked by issue Y):
   `git zhi issue edit <X-uuid> --after <Y-uuid>`
 - GitHub `blocking` (issue X blocks issue Y):
   `git zhi issue edit <X-uuid> --block <Y-uuid>`
 
-If a dependency target is not in the mapping (not in the import set and
-not previously imported), skip the edge with a warning: "Skipping
-dependency: #{number} not in mapping — import it first or wire manually."
+A dependency target is not in the mapping if it is not in the import set and
+was not imported before. In that case, skip the edge. Give this warning:
+"Skipping dependency: #{number} not in mapping — import it first or wire
+manually."
 
 ### Step 9: Update Mapping
 
@@ -205,8 +205,8 @@ Write the updated mapping to `.git/zhi-sync/ghi-mapping.json`:
 mkdir -p .git/zhi-sync
 ```
 
-Write the JSON file with the `repo` field and all issue mappings
-(both previously imported and newly created).
+Write the JSON file with the `repo` field and all issue mappings. Include the
+previously imported issues and the newly created issues.
 
 ### Step 10: Report
 
@@ -228,28 +228,28 @@ Import complete from github.com/<owner>/<repo>:
 
 | Error | Action |
 |---|---|
-| `gh` not installed | Report with install URL, stop |
-| `gh` not authenticated | Report with `gh auth login` command, stop |
-| GitHub API rate limit | Report the error from `gh api`, suggest retry later |
-| Dependency API returns 404 | Warn, continue without dependencies |
-| Issue in mapping but deleted on GitHub | Skip with warning during re-run |
-| Dependency target not in mapping | Skip edge with warning, suggest manual wiring |
-| Cross-repo dependency | Skip with warning |
-| `git zhi issue add` fails | Report the error, continue with remaining issues |
-| Mapping file repo mismatch | Warn, ask user to confirm |
+| `gh` not installed | Report with the install URL, then stop |
+| `gh` not authenticated | Report with the `gh auth login` command, then stop |
+| GitHub API rate limit | Report the error from `gh api`. Suggest a retry later |
+| Dependency API returns 404 | Warn, then continue without dependencies |
+| Issue in mapping but deleted on GitHub | Skip with a warning during a re-run |
+| Dependency target not in mapping | Skip the edge with a warning. Suggest manual wiring |
+| Cross-repo dependency | Skip with a warning |
+| `git zhi issue add` fails | Report the error, then continue with the remaining issues |
+| Mapping file repo mismatch | Warn, then ask the user to confirm |
 
 ## Key Constraints
 
-- All GitHub interaction through `gh` CLI — never call GitHub API directly
-- All zhi interaction through `git zhi` CLI — never access refs directly
-- The mapping file is the source of truth for import idempotency
-- TrackerID (`github:<owner>/<repo>#<number>`) is set on every imported issue
-- Dependencies are wired in a second pass after all issues exist
-- The user reviews and approves before any issues are created
-- Cross-repo dependencies are explicitly out of scope
+- Do all GitHub interaction through the `gh` CLI. Never call the GitHub API directly.
+- Do all zhi interaction through the `git zhi` CLI. Never access refs directly.
+- The mapping file is the source of truth for import idempotency.
+- Set the TrackerID (`github:<owner>/<repo>#<number>`) on every imported issue.
+- Wire dependencies in a second pass, after all issues exist.
+- The user reviews and approves the import before you create any issues.
+- Cross-repo dependencies are explicitly out of scope.
 
 ## Integration
 
-- **crochet:import** is the parent skill — this is the GitHub-specific subskill
-- **crochet:refinement** can be run after import to add TDD structure and AC to imported issues
-- **crochet:execute** can then execute the imported chain
+- **crochet:import** is the parent skill. This file is the GitHub-specific subskill.
+- You can run **crochet:refinement** after the import to add TDD structure and AC to the imported issues.
+- **crochet:execute** can then execute the imported chain.

@@ -37,6 +37,11 @@ hold to.
 
 Feature branches come off `pu` and return by pull request. `pu` is protected.
 
+**Skills are written in Simplified Technical English** (ASD-STE100). This
+applies to every file under `skills/`: each `SKILL.md` and its supporting
+prompts and procedures. The rules, and what they do not cover, are in
+`docs/contributing/coding-conventions.md`.
+
 Update a live document before the change it describes, in one pull request. The
 reasoning is in
 [decision 0001](docs/decisions/0001-documentation-architecture.md).

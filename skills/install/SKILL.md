@@ -3,19 +3,19 @@ name: install
 description: Install git-zhi and create companion symlinks — downloads the correct binary for the current platform from GitHub releases
 ---
 
-<!-- ABOUTME: Skill for installing the git-zhi binary and its companion symlinks. -->
-<!-- ABOUTME: Downloads the correct platform binary and verifies the installation. -->
+<!-- ABOUTME: This skill installs the git-zhi binary and its companion symlinks. -->
+<!-- ABOUTME: It downloads the correct binary for the platform and verifies the installation. -->
 
 # crochet:install
 
-Installs git-zhi if it is not already on `$PATH`. Downloads the correct
-binary for the current platform from GitHub releases and creates companion
-symlinks.
+This skill installs git-zhi if git-zhi is not already on `$PATH`. It downloads
+the correct binary for the current platform from GitHub releases. It also
+creates companion symlinks.
 
 ## Trigger
 
-User says "install git-zhi", "set up git-zhi", or any crochet skill fails
-because git-zhi is not found.
+The user says "install git-zhi" or "set up git-zhi". This skill also applies when
+a crochet skill fails because git-zhi is not found.
 
 ## Process
 
@@ -25,15 +25,15 @@ because git-zhi is not found.
 which git-zhi
 ```
 
-If found, report the version (`git zhi version`) and exit.
+If git-zhi is found, report the version (`git zhi version`). Then exit.
 
 ### Step 2: Confirm installation
 
 Tell the user:
 
-> git-zhi is not installed. I can install it by downloading the binary from
-> GitHub. It will be placed in `~/.local/bin/` and companion symlinks will
-> be created for all plugin commands.
+> git-zhi is not installed. I can download the binary from GitHub and install
+> it. I will put it in `~/.local/bin/`. I will create companion symlinks for
+> all plugin commands.
 >
 > Install now?
 
@@ -53,16 +53,16 @@ If `~/.local/bin` is not on `$PATH`, tell the user how to add it.
 git zhi version
 ```
 
-Report success and the installed version.
+Report the success and the installed version.
 
 ## Key Constraints
 
-- Always ask before downloading and executing anything.
-- Always use the binary download via `install.sh` first. It is faster and does
-  not require a Go toolchain.
-- Only fall back to `go install github.com/perigrin/git-zhi@latest`
-  if the binary download fails (network error, unsupported platform, curl not
-  available) or if the user explicitly asks to build from source.
-- Do NOT offer `go build` as an alternative just because `go` is on `$PATH`.
-- If the install fails, show the error and suggest manual installation from
+- Always ask before you download and execute anything.
+- Always use the binary download through `install.sh` first. It is faster, and
+  it does not require a Go toolchain.
+- Use `go install github.com/perigrin/git-zhi@latest` only in two cases: the
+  binary download fails (network error, unsupported platform, curl not
+  available), or the user explicitly asks to build from source.
+- Do NOT offer `go build` as an alternative only because `go` is on `$PATH`.
+- If the installation fails, show the error. Suggest a manual installation from
   https://github.com/perigrin/git-zhi/releases
