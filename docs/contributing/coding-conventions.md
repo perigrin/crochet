@@ -163,8 +163,12 @@ that makes two readers do two different things.
 
 Apply these rules to the prose:
 
-- Write one instruction in each sentence. Use the imperative: "Run the check",
-  not "The check should be run".
+- Write one instruction in each sentence. Use the imperative for an
+  instruction: "Run the check", not "The check should be run". Do not use it for
+  a description: "A failed read is retried" says what happens, and "Retry a
+  failed read" gives an order.
+- Keep a recommendation a recommendation. Where the text says "should", do not
+  make it "must", and do not turn an example into a required list.
 - Keep a procedural sentence to 20 words or fewer, and a descriptive sentence
   to 25 words or fewer.
 - Use the active voice. Use the simple tenses: present, past and future.
