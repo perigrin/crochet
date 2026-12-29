@@ -204,7 +204,7 @@ not treat this reference as authoritative for that command.
 
 git-zhi marks unfinished surfaces inline in its own `--help` output (for example,
 "not yet implemented"). So to know whether a specific flag works, trust `--help`.
-For example, `git zhi list --graph` still carries the marker on 0.7.1. Treat
+For example, `git zhi list --graph` still carries the marker on 0.8.0. Treat
 that as an illustration of the pattern, not as a maintained list. Always confirm
 with `--help`.
 

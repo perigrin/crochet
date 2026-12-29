@@ -3,6 +3,9 @@ name: postmortem
 description: Generate a mandatory process retrospective at milestone completion — structured analysis of what worked, what didn't, what surprised us, and what to do differently
 ---
 
+<!-- ABOUTME: Writes the milestone retrospective to docs/postmortems/ before the milestone completes. -->
+<!-- ABOUTME: Uses the five-question framework and audits where a person had to act. -->
+
 # crochet:postmortem
 
 This skill is required at milestone completion. It produces a process retrospective, not a bug report. Its model is Esther Derby's retrospective framework.
@@ -52,7 +55,7 @@ If a plugin is not on `$PATH`, skip its data and add a note in the postmortem.
 
 ## Postmortem Structure
 
-Generate a markdown document with a structure of four questions:
+Generate a markdown document with a structure of five questions:
 
 ### 1. What worked well?
 
@@ -179,4 +182,4 @@ of this, every postmortem that this skill wrote was silently lost.
 - Do not propose specific documentation updates. That is the concern of the technical writer.
 - Make every claim reference specific data (issue IDs, metric values, commit counts).
 - Make recommendations that someone can act on. "Do better" is not a recommendation.
-- Write it so that a person who did not run the milestone can read it in one sitting. Include the four questions, the audit and the data behind them, and nothing that a reader would skip.
+- Write it so that a person who did not run the milestone can read it in one sitting. Include the five questions, the audit and the data behind them, and nothing that a reader would skip.

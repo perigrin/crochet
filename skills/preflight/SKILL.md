@@ -43,7 +43,6 @@ The capabilities manifest is at `.claude/crochet/capabilities.json`. It is machi
         "systematic-debugging": true,
         "test-driven-development": true,
         "verification-before-completion": true,
-        "simplify": true,
         "brainstorming": true
       }
     },
@@ -139,9 +138,9 @@ Rows 3 and 4 are the unambiguous states. Row 5 merges "chain just built" and
 the `chain-review`-then-`execute` phrasing visible and does not force a choice.
 Row 6 is the explicit fallback for an unrecognized shape: never guess, never block.
 
-Row 2 is new. It is the state that refinement leaves when it creates a milestone
-before its issues exist. Previously, row 1 swallowed this state and reported "no
-chain yet" for a milestone that plainly existed.
+Row 2 is the state that refinement leaves when it creates a milestone before its
+issues exist. Without row 2, row 1 takes this state and reports "no chain yet"
+for a milestone that plainly exists.
 
 **Report facts alongside the inference.** Print the observed state next to the
 inferred gate, for example:

@@ -3,13 +3,16 @@ name: report
 description: Generate narrative reports from user-defined templates. Collect data through git zhi CLI commands and write the report with embedded Mermaid charts
 ---
 
+<!-- ABOUTME: Renders a narrative report from a user template with data from git zhi commands. -->
+<!-- ABOUTME: Templates live in docs/reports/ or ~/.config/zhi/reports/; crochet:verify checks them. -->
+
 ## Prerequisites
 
 Before you continue, run `which git-zhi` to verify that `git-zhi` is available. If it is not found, run `crochet:install` to install it.
 
 # crochet:report
 
-This skill reads a user-defined report template and executes the data collection commands that it declares. It then writes a narrative report with embedded Mermaid charts.
+This skill reads a user-defined report template and executes the data collection commands that the template declares. It then writes a narrative report with embedded Mermaid charts.
 
 ## Trigger
 
@@ -38,8 +41,8 @@ schedule: recurring
 ## Prompt
 
 Produce a team status report. Professional tone, direct. Lead with
-what shipped, then risks, then forecast. Embed mermaid-gantt and
-mermaid-dag charts. Keep under 500 words.
+what shipped, then risks, then forecast. Embed a Gantt chart and a
+DAG chart. Keep under 500 words.
 
 ## Structure
 

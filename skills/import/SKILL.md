@@ -3,6 +3,9 @@ name: import
 description: Assisted ticket import from external trackers — reads ticket data from sync plugin stdout, proposes chain placement with dependencies and urgency, presents for user review
 ---
 
+<!-- ABOUTME: Imports tickets from an external tracker and proposes where each one sits in the chain. -->
+<!-- ABOUTME: Reads sync-plugin output; GitHub has its own procedure in github.md beside this file. -->
+
 ## Prerequisites
 
 Before you continue, run `which git-zhi` to verify that `git-zhi` is available. If it is not found, run `crochet:install` to set it up.

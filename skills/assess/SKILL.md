@@ -3,6 +3,9 @@ name: assess
 description: Analyze a PRD against the existing codebase and chain to identify gaps, partial implementations, blocking architecture conflicts, and satisfied requirements
 ---
 
+<!-- ABOUTME: Analyses a spec against the codebase and the chain, and writes the gap analysis. -->
+<!-- ABOUTME: Runs to a fixed point through crochet:discernment; its acceptance is what refinement records. -->
+
 ## Prerequisites
 
 Run `crochet:preflight` as the first step. It checks that git-zhi is available and reads the capabilities manifest. It returns a capabilities map, which the conditional skill delegation below uses.

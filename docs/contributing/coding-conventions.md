@@ -68,7 +68,7 @@ repository on the day it was written.
 
 A decision carries runnable acceptance criteria, in the form
 `0001-documentation-architecture.md` requires: one runnable command per checkbox
-line, in a paren-wrapped backtick span, so that `git-zhi-verify` can run it.
+line, in a paren-wrapped backtick span, so that `git zhi verify` can run it.
 Refinement carries them onto the milestone it creates, which is why `git zhi
 verify` reads a milestone body at all.
 
