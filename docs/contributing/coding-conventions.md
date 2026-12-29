@@ -154,6 +154,47 @@ rather than what to re-read. `xt/run.sh` rejects a `file:line` citation under
 `docs/decisions/`; the version marker stays convention, because nothing here can
 verify another repository's behaviour.
 
+## Simplified Technical English
+
+Every file under `skills/` is written in Simplified Technical English
+(ASD-STE100). A skill is read by an agent as instructions, and STE was made for
+instructions that a reader must follow exactly. Its rules remove the ambiguity
+that makes two readers do two different things.
+
+Apply these rules to the prose:
+
+- Write one instruction in each sentence. Use the imperative: "Run the check",
+  not "The check should be run".
+- Keep a procedural sentence to 20 words or fewer, and a descriptive sentence
+  to 25 words or fewer.
+- Use the active voice. Use the simple tenses: present, past and future.
+- Give each paragraph one topic, in six sentences or fewer.
+- Use a numbered list for steps that occur in sequence.
+- Use one word for one meaning, and one meaning for each word. When a term has a
+  name in git-zhi or in this repository, always use that name.
+- Use words from the STE dictionary where it has one for the meaning. Where it
+  has none, use a technical name or a technical verb, as STE permits.
+- Keep the articles ("a", "the") and do not drop words to make a sentence
+  shorter.
+- Put a warning or a caution before the step it applies to, as a separate
+  sentence that starts with **Warning** or **Caution**.
+
+These do not change:
+
+- Commands, flags, file paths, code spans and fenced blocks. They are technical
+  names, and an agent runs them as written.
+- Headings. Other files cite a step by its heading, so a renamed heading breaks
+  a reference.
+- Text quoted from git-zhi output. It is evidence and must match the binary.
+- Frontmatter keys other than `description`.
+
+A rewrite into STE must not change what a skill tells an agent to do. When a
+sentence cannot be made STE without a loss of meaning, keep the meaning.
+
+**Nothing checks STE mechanically.** Review reads for it, as it reads for any
+other convention. The STE dictionary is not in this repository, so word choice
+is the writer's judgment against it, not a check.
+
 ## Naming and prose
 
 Names are evergreen: nothing is `new`, `improved` or `enhanced`, because what is
